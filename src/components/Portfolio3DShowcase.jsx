@@ -26,7 +26,7 @@ export default function Portfolio3DShowcase() {
   const [introStarted, setIntroStarted] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState(true);
-  const [introCaption, setIntroCaption] = useState('SCROLL TO ENTER ABOUT');
+  const [introCaption, setIntroCaption] = useState('SCROLL / SWIPE TO ENTER ABOUT');
 
   // Every scroll movement updates the ship directly. Using the scroller's
   // real scroll position avoids relying on ScrollTrigger's element geometry.
@@ -36,6 +36,7 @@ export default function Portfolio3DShowcase() {
     if (!scroller || !track) return;
 
     let frameId = 0;
+    let lastTouchY = null;
 
     const beginIntro = () => {
       if (introStartedRef.current) return;
@@ -80,6 +81,54 @@ export default function Portfolio3DShowcase() {
       setActiveRoom(index);
     };
 
+    const onTouchStart = (event) => {
+      lastTouchY = event.touches.length === 1
+        ? event.touches[0].clientY
+        : null;
+    };
+
+    const onTouchMove = (event) => {
+      if (event.touches.length !== 1 || lastTouchY === null) {
+        lastTouchY = null;
+        return;
+      }
+
+      const currentY = event.touches[0].clientY;
+      const delta = lastTouchY - currentY;
+      lastTouchY = currentY;
+
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest('button, a, input, textarea, select, [data-native-scroll]')
+      ) {
+        return;
+      }
+
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll <= 0) return;
+
+      if (!introStartedRef.current) {
+        if (event.cancelable) event.preventDefault();
+        if (delta > 0) beginIntro();
+        return;
+      }
+      if (introInProgressRef.current) {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+
+      if (event.cancelable) event.preventDefault();
+      scroller.scrollTop = Math.min(
+        Math.max(scroller.scrollTop + delta * 2.5, 0),
+        maxScroll
+      );
+    };
+
+    const onTouchEnd = () => {
+      lastTouchY = null;
+    };
+
     const onScroll = () => {
       if (!frameId) frameId = window.requestAnimationFrame(updateFromScroll);
     };
@@ -112,12 +161,20 @@ export default function Portfolio3DShowcase() {
 
     scroller.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true });
     window.addEventListener('resize', onScroll);
     updateFromScroll();
 
     return () => {
       scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+      window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
       window.removeEventListener('resize', onScroll);
       if (frameId) window.cancelAnimationFrame(frameId);
       introTimersRef.current.forEach(window.clearTimeout);
@@ -235,7 +292,7 @@ export default function Portfolio3DShowcase() {
       {introCaption && (
         <div
           role="status"
-          className="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 rounded-full border border-cyan-300/40 bg-[#04060c]/75 px-4 py-2 text-center font-mono text-[10px] font-bold tracking-[0.18em] text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.2)] sm:text-xs"
+          className="pointer-events-none fixed left-1/2 top-24 z-40 -translate-x-1/2 rounded-full border border-cyan-300/40 bg-[#04060c]/75 px-4 py-2 text-center font-mono text-[10px] font-bold tracking-[0.18em] text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.2)] sm:text-xs lg:top-20"
         >
           {introCaption}
         </div>
@@ -252,12 +309,15 @@ export default function Portfolio3DShowcase() {
               background: 'linear-gradient(90deg, #ff6a4d, #22d3ee, #a855f7, #10b981)',
             }}
           />
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+          <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto] grid-rows-[auto_auto] items-center gap-x-2 gap-y-2 px-3 py-2.5 lg:flex lg:justify-between lg:gap-2 lg:px-6">
             <span className="font-display shrink-0 text-xs font-extrabold tracking-wide text-white sm:text-sm">
               {RESUME.shortName}
             </span>
 
-            <nav aria-label="3D Rooms" className="flex items-center gap-1 overflow-x-auto">
+            <nav
+              aria-label="3D Rooms"
+              className="col-span-2 row-start-2 flex w-full min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:col-span-1 lg:row-start-auto lg:w-auto lg:overflow-visible lg:pb-0"
+            >
               {ROOMS.map((r, idx) => (
                 <button
                   key={r.id}
@@ -282,7 +342,7 @@ export default function Portfolio3DShowcase() {
               aria-label={musicEnabled ? 'Turn music off' : 'Turn music on'}
               aria-pressed={musicEnabled}
               title={musicEnabled ? 'Music on' : 'Music off'}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-cyan-300 transition hover:bg-white/10 hover:text-white"
+              className="col-start-2 row-start-1 inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-cyan-300 transition hover:bg-white/10 hover:text-white lg:col-start-auto lg:row-start-auto"
             >
               {musicEnabled ? (
                 <Volume2 className="h-3.5 w-3.5" />
@@ -298,7 +358,7 @@ export default function Portfolio3DShowcase() {
               href={ASSETS.resumePdf}
               target="_blank"
               rel="noreferrer"
-              className="hidden shrink-0 items-center gap-1 text-xs font-bold text-cyan-300 hover:text-white sm:inline-flex"
+              className="hidden shrink-0 items-center gap-1 text-xs font-bold text-cyan-300 hover:text-white lg:inline-flex"
             >
               <FileText className="h-3.5 w-3.5" />
               Resume
@@ -312,7 +372,10 @@ export default function Portfolio3DShowcase() {
             introCaption ? 'opacity-0' : 'opacity-100'
           }`}
         >
-          <div className="max-h-[54vh] w-full max-w-xl overflow-y-auto pr-2 sm:max-h-[72vh]">
+          <div
+            className="max-h-[54vh] w-full max-w-xl overflow-y-auto pr-2 sm:max-h-[72vh]"
+            data-native-scroll
+          >
             <TypewriterDisplay
               roomKey={activeRoom}
               accent={roomMeta.accent}
@@ -332,16 +395,27 @@ export default function Portfolio3DShowcase() {
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-slate-300/90">
             <ArrowDown className="h-3.5 w-3.5 animate-bounce text-cyan-300" />
             <span>
-              {activeRoom < ROOMS.length - 1
-                ? 'Scroll to fly alien ship to next room'
-                : 'End of tour · Scroll up to return'}
+              <span className="sm:hidden">
+                {activeRoom < ROOMS.length - 1
+                  ? 'Swipe up to fly to next room'
+                  : 'End of tour · Swipe down to return'}
+              </span>
+              <span className="hidden sm:inline">
+                {activeRoom < ROOMS.length - 1
+                  ? 'Scroll to fly alien ship to next room'
+                  : 'End of tour · Scroll up to return'}
+              </span>
             </span>
           </div>
         </div>
       </div>
 
       {/* Natural Scroll Track (600vh) */}
-      <div ref={trackRef} className="relative z-0 h-[600vh] w-full" aria-hidden="true" />
+      <div
+        ref={trackRef}
+        className="relative z-0 h-[600vh] w-full"
+        aria-hidden="true"
+      />
     </div>
   );
 }

@@ -7,6 +7,7 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.musicGain = null;
     this.isPlaying = false;
     this.loopTimer = null;
     this.step = 0;
@@ -20,6 +21,9 @@ class SoundEngine {
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = 0.22;
     this.masterGain.connect(this.ctx.destination);
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = 1;
+    this.musicGain.connect(this.masterGain);
   }
 
   startMusic() {
@@ -28,6 +32,7 @@ class SoundEngine {
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+    this.musicGain.gain.setTargetAtTime(1, this.ctx.currentTime, 0.04);
     this.isPlaying = true;
 
     // Lush atmospheric chord progression (Am9 -> Fmaj7 -> Cmaj7 -> G6)
@@ -55,7 +60,7 @@ class SoundEngine {
           gain.gain.linearRampToValueAtTime(0.07, now + 0.6);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 3.4);
           osc.connect(gain);
-          gain.connect(this.masterGain);
+          gain.connect(this.musicGain);
           osc.start(now);
           osc.stop(now + 3.5);
         });
@@ -71,7 +76,7 @@ class SoundEngine {
       arpGain.gain.linearRampToValueAtTime(0.06, now + 0.04);
       arpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
       arp.connect(arpGain);
-      arpGain.connect(this.masterGain);
+      arpGain.connect(this.musicGain);
       arp.start(now);
       arp.stop(now + 0.48);
 
@@ -84,6 +89,9 @@ class SoundEngine {
 
   stopMusic() {
     this.isPlaying = false;
+    if (this.ctx && this.musicGain) {
+      this.musicGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.025);
+    }
     if (this.loopTimer) {
       clearTimeout(this.loopTimer);
       this.loopTimer = null;

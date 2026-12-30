@@ -850,6 +850,9 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       const gateEase = gateProgress * gateProgress * (3 - 2 * gateProgress);
       gateLeaves[0].position.x = -2.05 - gateEase * 6.3;
       gateLeaves[1].position.x = 2.05 + gateEase * 6.3;
+      gateLeaves.forEach((leaf) => {
+        leaf.visible = gateProgress < 1;
+      });
       if (
         introActive &&
         introElapsed >= gateOpenStart &&
