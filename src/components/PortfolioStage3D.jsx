@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { soundEngine } from '../utils/soundEngine';
 
 function hasWebGL() {
   try {
@@ -14,7 +15,32 @@ function hasWebGL() {
 }
 
 const ROOM_COLORS = [0xff6a4d, 0x22d3ee, 0xa855f7, 0xf59e0b, 0x38bdf8, 0x10b981];
+const ROOM_NAMES = ['01 · ABOUT', '02 · PROJECTS', '03 · INTERNSHIPS', '04 · SKILLS', '05 · EDU & ISRO', '06 · CONTACT'];
 const ROOM_SPACING = 22; // z = 0, -22, -44, -66, -88, -110
+
+function createRoomLabelTexture(label, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 144;
+  const context = canvas.getContext('2d');
+  context.fillStyle = 'rgba(4, 6, 12, 0.88)';
+  context.strokeStyle = `#${color.toString(16).padStart(6, '0')}`;
+  context.lineWidth = 5;
+  context.beginPath();
+  context.roundRect(10, 10, 1004, 124, 24);
+  context.fill();
+  context.stroke();
+  context.font = '700 58px Arial, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillStyle = '#ffffff';
+  context.shadowColor = `#${color.toString(16).padStart(6, '0')}`;
+  context.shadowBlur = 18;
+  context.fillText(label, 512, 72);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
 
 function createFloorTileTexture() {
   const canvas = document.createElement('canvas');
@@ -40,6 +66,134 @@ function createFloorTileTexture() {
   tex.repeat.set(14, 75);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+function buildSecurityGuard(side) {
+  const guard = new THREE.Group();
+  const uniform = new THREE.MeshStandardMaterial({
+    color: 0x182238,
+    metalness: 0.32,
+    roughness: 0.62,
+  });
+  const vest = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    metalness: 0.28,
+    roughness: 0.58,
+  });
+  const skin = new THREE.MeshStandardMaterial({
+    color: 0xc58b67,
+    roughness: 0.88,
+  });
+  const hair = new THREE.MeshStandardMaterial({
+    color: 0x1e293b,
+    roughness: 0.8,
+  });
+  const badge = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    emissive: 0x92400e,
+    emissiveIntensity: 0.35,
+  });
+  const weaponMaterial = new THREE.MeshStandardMaterial({
+    color: 0x475569,
+    emissive: 0x7f1d1d,
+    emissiveIntensity: 0.6,
+    metalness: 0.76,
+    roughness: 0.32,
+  });
+
+  const torso = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.29, 0.62, 4, 10),
+    uniform
+  );
+  torso.position.y = 1.05;
+  guard.add(torso);
+
+  const vestPanel = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4, 0.43, 0.08),
+    vest
+  );
+  vestPanel.position.set(0, 1.1, 0.25);
+  guard.add(vestPanel);
+
+  const badgePlate = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.1, 0.035),
+    badge
+  );
+  badgePlate.position.set(-0.12, 1.27, 0.3);
+  guard.add(badgePlate);
+
+  const head = new THREE.Mesh(
+    new THREE.SphereGeometry(0.18, 16, 12),
+    skin
+  );
+  head.position.set(0, 1.62, 0.04);
+  guard.add(head);
+
+  const cap = new THREE.Mesh(
+    new THREE.SphereGeometry(0.2, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    uniform
+  );
+  cap.position.set(0, 1.69, 0.02);
+  guard.add(cap);
+
+  [-0.065, 0.065].forEach((x) => {
+    const eye = new THREE.Mesh(
+      new THREE.SphereGeometry(0.018, 8, 8),
+      hair
+    );
+    eye.position.set(x, 1.63, 0.205);
+    guard.add(eye);
+  });
+
+  [-1, 1].forEach((legSide) => {
+    const leg = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.12, 0.48, 4, 8),
+      uniform
+    );
+    leg.position.set(legSide * 0.15, 0.37, 0);
+    guard.add(leg);
+
+    const boot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.25, 0.14, 0.36),
+      hair
+    );
+    boot.position.set(legSide * 0.15, 0.08, 0.08);
+    guard.add(boot);
+  });
+
+  const weaponX = side < 0 ? 0.3 : -0.3;
+  [-1, 1].forEach((armSide) => {
+    const arm = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.09, 0.42, 4, 8),
+      uniform
+    );
+    arm.position.set(armSide * 0.36, 1.13, 0.09);
+    arm.rotation.z = -armSide * 0.16;
+    guard.add(arm);
+  });
+
+  const weapon = new THREE.Mesh(
+    new THREE.BoxGeometry(0.13, 0.12, 0.5),
+    weaponMaterial
+  );
+  weapon.position.set(weaponX, 1.18, 0.38);
+  guard.add(weapon);
+
+  const barrel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 0.24, 8),
+    weaponMaterial
+  );
+  barrel.rotation.x = Math.PI / 2;
+  barrel.position.set(weaponX, 1.18, 0.72);
+  guard.add(barrel);
+
+  const muzzle = new THREE.Vector3(weaponX, 1.18, 0.86);
+  const muzzleFlash = new THREE.PointLight(0xff6b35, 0, 3);
+  muzzleFlash.position.copy(muzzle);
+  guard.add(muzzleFlash);
+
+  guard.position.set(side * 3.35, 0, 8);
+  return { group: guard, muzzle, muzzleFlash, weapon, side };
 }
 
 /**
@@ -183,14 +337,19 @@ function buildRealisticAlienShip() {
  * Responsive 3D Connected Rooms + Realistic Alien Ship Flight:
  * Scrolling flies the Alien Ship smoothly through glowing portals from Room 1 to Room 6.
  */
-export default function PortfolioStage3D({ scrollProgress = 0 }) {
+export default function PortfolioStage3D({ scrollProgress = 0, introStarted = false }) {
   const mountRef = useRef(null);
   const progressRef = useRef(scrollProgress);
+  const introStartedRef = useRef(introStarted);
   const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
     progressRef.current = scrollProgress;
   }, [scrollProgress]);
+
+  useEffect(() => {
+    introStartedRef.current = introStarted;
+  }, [introStarted]);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -213,7 +372,7 @@ export default function PortfolioStage3D({ scrollProgress = 0 }) {
       0.1,
       150
     );
-    camera.position.set(0, 2.8, 8.5);
+    camera.position.set(0, 2.8, 34);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -259,9 +418,58 @@ export default function PortfolioStage3D({ scrollProgress = 0 }) {
     rightWall.position.set(9, 3.4, -56);
     scene.add(rightWall);
 
+    // The first doorway is the About entrance and begins closed.
+    const entranceGate = new THREE.Group();
+    const entranceFrameMaterial = new THREE.MeshStandardMaterial({
+      color: ROOM_COLORS[0],
+      emissive: ROOM_COLORS[0],
+      emissiveIntensity: 1.2,
+      metalness: 0.7,
+      roughness: 0.25,
+    });
+    const entranceHeader = new THREE.Mesh(
+      new THREE.BoxGeometry(8.2, 0.18, 0.28),
+      entranceFrameMaterial
+    );
+    entranceHeader.position.set(0, 5.6, 0);
+    entranceGate.add(entranceHeader);
+
+    [-4.1, 4.1].forEach((x) => {
+      const jamb = new THREE.Mesh(
+        new THREE.BoxGeometry(0.18, 5.6, 0.28),
+        entranceFrameMaterial
+      );
+      jamb.position.set(x, 2.8, 0);
+      entranceGate.add(jamb);
+    });
+    const gateMaterial = new THREE.MeshStandardMaterial({
+      color: 0x0b2233,
+      emissive: 0x064e64,
+      emissiveIntensity: 0.45,
+      metalness: 0.68,
+      roughness: 0.38,
+    });
+    const gateLeaves = [-1, 1].map((side) => {
+      const leaf = new THREE.Mesh(
+        new THREE.BoxGeometry(4.1, 4.8, 0.32),
+        gateMaterial
+      );
+      leaf.position.set(side * 2.05, 2.45, 0.05);
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(0.07, 4.3, 0.04),
+        entranceFrameMaterial
+      );
+      stripe.position.set(-side * 1.85, 0, 0.19);
+      leaf.add(stripe);
+      entranceGate.add(leaf);
+      return leaf;
+    });
+    scene.add(entranceGate);
+
     // 6 Architectural Rooms & Glowing Portal Doorways
     const pillarGeo = new THREE.BoxGeometry(0.45, 6.6, 0.45);
     const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25 });
+    const roomLabelTextures = [];
 
     ROOM_COLORS.forEach((hex, idx) => {
       const rz = -idx * ROOM_SPACING;
@@ -300,6 +508,19 @@ export default function PortfolioStage3D({ scrollProgress = 0 }) {
         sideR.position.set(6.55, 3.4, portalZ);
         scene.add(arch, jambL, jambR, sideL, sideR);
       }
+
+      const labelTexture = createRoomLabelTexture(ROOM_NAMES[idx], hex);
+      roomLabelTextures.push(labelTexture);
+      const roomLabel = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: labelTexture,
+          transparent: true,
+          depthWrite: false,
+        })
+      );
+      roomLabel.scale.set(7.8, 1.1, 1);
+      roomLabel.position.set(0, 6.15, idx === 0 ? rz : rz + ROOM_SPACING / 2);
+      scene.add(roomLabel);
     });
 
     // Room 3D Centerpiece Monuments (placed at x=+3.2 so ship & left typography both stay clear)
@@ -326,8 +547,103 @@ export default function PortfolioStage3D({ scrollProgress = 0 }) {
 
     // Add the Realistic 3D Alien Ship!
     const { ship, emitterRing, innerPilotCore, flares, tractorBeam, shipGlow } = buildRealisticAlienShip();
-    ship.position.set(0.8, 2.1, 0);
+    ship.position.set(0.8, 2.1, 26);
     scene.add(ship);
+
+    const guards = [-1, 1].map((side) => {
+      const securityGuard = buildSecurityGuard(side);
+      scene.add(securityGuard.group);
+      return securityGuard;
+    });
+
+    const bulletGeometry = new THREE.SphereGeometry(0.11, 12, 10);
+    const bulletMaterial = new THREE.MeshBasicMaterial({
+      color: 0xffe4b5,
+      toneMapped: false,
+    });
+    const trailGeometry = new THREE.CylinderGeometry(0.025, 0.025, 1, 8);
+    const trailMaterial = new THREE.MeshBasicMaterial({
+      color: 0xff4538,
+      transparent: true,
+      opacity: 0.9,
+      toneMapped: false,
+    });
+    const bullets = guards.flatMap((securityGuard) =>
+      [0, 1, 2, 3].map((shotIndex) => {
+        const trail = new THREE.Mesh(trailGeometry, trailMaterial);
+        const bullet = new THREE.Mesh(bulletGeometry, bulletMaterial);
+        trail.visible = false;
+        bullet.visible = false;
+        scene.add(trail, bullet);
+        return {
+          guard: securityGuard,
+          trail,
+          bullet,
+          startTime: 1.45 + shotIndex * 0.42,
+          duration: 0.72,
+          fired: false,
+          impactSoundPlayed: false,
+        };
+      })
+    );
+
+    const alienBulletGeometry = new THREE.SphereGeometry(0.15, 14, 12);
+    const alienBulletMaterial = new THREE.MeshBasicMaterial({
+      color: 0xa5f3fc,
+      toneMapped: false,
+    });
+    const alienTrailGeometry = new THREE.CylinderGeometry(0.05, 0.05, 1, 8);
+    const alienTrailMaterial = new THREE.MeshBasicMaterial({
+      color: 0x22d3ee,
+      transparent: true,
+      opacity: 0.95,
+      toneMapped: false,
+    });
+    const alienBullets = guards.map((targetGuard, index) => {
+      const trail = new THREE.Mesh(alienTrailGeometry, alienTrailMaterial);
+      const bullet = new THREE.Mesh(alienBulletGeometry, alienBulletMaterial);
+      trail.visible = false;
+      bullet.visible = false;
+      scene.add(trail, bullet);
+      const startTime = 3.55 + index * 0.4;
+      const duration = 0.56;
+      const muzzleLocal = new THREE.Vector3(
+        targetGuard.group.position.x < 0 ? -1.3 : 1.3,
+        0.12,
+        -1.5
+      );
+      const muzzleFlash = new THREE.PointLight(0x22d3ee, 0, 4);
+      muzzleFlash.position.copy(muzzleLocal);
+      ship.add(muzzleFlash);
+      targetGuard.fallAt = startTime + duration;
+      return {
+        targetGuard,
+        trail,
+        bullet,
+        muzzleLocal,
+        muzzleFlash,
+        startTime,
+        duration,
+        fired: false,
+        impactPlayed: false,
+      };
+    });
+
+    const shield = new THREE.Mesh(
+      new THREE.SphereGeometry(2.45, 24, 16),
+      new THREE.MeshBasicMaterial({
+        color: 0x22d3ee,
+        transparent: true,
+        opacity: 0,
+        wireframe: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    shield.visible = false;
+    ship.add(shield);
+    const shieldFlash = new THREE.PointLight(0x22d3ee, 0, 11);
+    ship.add(shieldFlash);
 
     // Star/Dust Particles (1 draw call)
     const pCount = 450;
@@ -367,25 +683,190 @@ export default function PortfolioStage3D({ scrollProgress = 0 }) {
     const clock = new THREE.Clock();
     const totalFlightDist = ROOM_SPACING * (ROOM_COLORS.length - 1);
     let smoothedProgress = 0;
+    const introDuration = 7.2;
+    const shotTimes = [1.45, 1.87, 2.29, 2.71];
+    const gateOpenStart = 5.7;
+    const gateOpenDuration = 1.2;
+    let shieldSoundPlayed = false;
+    let gateSoundPlayed = false;
+    let introStartTime = null;
 
     const animate = () => {
       const t = clock.getElapsedTime();
+      if (introStartedRef.current && introStartTime === null) {
+        introStartTime = t;
+      }
+      const introElapsed = introStartTime === null ? 0 : t - introStartTime;
+      const introProgress = introStartTime === null
+        ? 0
+        : THREE.MathUtils.clamp(introElapsed / introDuration, 0, 1);
+      const introEase = introProgress * introProgress * (3 - 2 * introProgress);
+      const introActive = introStartTime !== null && introProgress < 1;
       const targetProgress = THREE.MathUtils.clamp(progressRef.current, 0, 1);
       const velocity = targetProgress - smoothedProgress;
-      smoothedProgress += velocity * 0.085;
+      smoothedProgress += velocity * 0.035;
 
       // Ship position & realistic flight banking along S-curve through rooms
       const isMobile = window.innerWidth < 768;
       const baseShipX = isMobile ? 0 : 1.15;
-      const targetShipZ = -smoothedProgress * totalFlightDist;
+      const targetShipZ = introStartTime === null
+        ? 26
+        : introActive
+          ? 26 * (1 - introEase)
+          : -smoothedProgress * totalFlightDist;
       const weaveX = baseShipX + Math.sin(smoothedProgress * Math.PI * 5) * (isMobile ? 0.5 : 0.9);
-      const hoverY = (isMobile ? 2.6 : 2.15) + Math.sin(t * 2.4) * 0.14;
+      const hoverY = (isMobile ? 2.6 : 2.15) + Math.sin(t * 1.5) * 0.1;
 
       ship.position.set(weaveX, hoverY, targetShipZ);
 
-      // Realistic pitch forward when accelerating, roll into curves!
+      guards.forEach(({ group, muzzleFlash, weapon, side, fallAt }) => {
+        group.visible = introStartTime === null || introActive;
+        let flash = 0;
+        shotTimes.forEach((shotTime) => {
+          if (introElapsed >= shotTime && introElapsed < shotTime + 0.12) {
+            flash = Math.max(
+              flash,
+              1 - (introElapsed - shotTime) / 0.12
+            );
+          }
+        });
+        muzzleFlash.intensity = introActive ? flash * 12 : 0;
+        weapon.position.z = 0.38 - flash * 0.1;
+        const fallProgress = introActive && fallAt !== undefined
+          ? THREE.MathUtils.clamp((introElapsed - fallAt) / 0.85, 0, 1)
+          : 0;
+        const fallEase = fallProgress * fallProgress * (3 - 2 * fallProgress);
+        group.rotation.z = side * 1.35 * fallEase;
+      });
+
+      let shieldStrength = 0;
+      bullets.forEach(({ guard, trail, bullet, startTime, duration, fired, impactSoundPlayed }, index) => {
+        const shotStartTime = startTime;
+        const impactAt = shotStartTime + duration;
+        if (introActive && introElapsed >= shotStartTime && introElapsed < impactAt) {
+          if (!fired) {
+            soundEngine.playLaserShot();
+            bullets[index].fired = true;
+          }
+          const progress = (introElapsed - shotStartTime) / duration;
+          const muzzle = guard.group.localToWorld(guard.muzzle.clone());
+          const direction = ship.position.clone().sub(muzzle);
+          const length = direction.length();
+          const normalizedDirection = direction.normalize();
+          const bulletPosition = muzzle
+            .clone()
+            .addScaledVector(normalizedDirection, length * progress);
+          const trailLength = Math.min(2.8, length * progress);
+          const trailStart = bulletPosition
+            .clone()
+            .addScaledVector(normalizedDirection, -trailLength);
+          trail.position.copy(trailStart).add(bulletPosition).multiplyScalar(0.5);
+          trail.quaternion.setFromUnitVectors(
+            new THREE.Vector3(0, 1, 0),
+            normalizedDirection
+          );
+          trail.scale.y = trailLength;
+          bullet.position.copy(bulletPosition);
+          trail.visible = true;
+          bullet.visible = true;
+        } else {
+          trail.visible = false;
+          bullet.visible = false;
+        }
+
+        const impactAge = introElapsed - impactAt;
+        if (introActive && impactAge >= 0) {
+          shieldStrength = Math.max(
+            shieldStrength,
+            Math.exp(-impactAge * 4.5)
+          );
+          if (!impactSoundPlayed && !shieldSoundPlayed) {
+            soundEngine.playImpact();
+            shieldSoundPlayed = true;
+            bullets[index].impactSoundPlayed = true;
+          }
+        }
+      });
+
+      alienBullets.forEach(
+        ({ targetGuard, trail, bullet, muzzleLocal, muzzleFlash, startTime, duration, fired, impactPlayed }, index) => {
+          const impactAt = startTime + duration;
+          const flash = introActive && introElapsed >= startTime && introElapsed < startTime + 0.12
+            ? 1 - (introElapsed - startTime) / 0.12
+            : 0;
+          muzzleFlash.intensity = flash * 18;
+          if (introActive && introElapsed >= startTime && introElapsed < impactAt) {
+            if (!fired) {
+              soundEngine.playAlienShot();
+              alienBullets[index].fired = true;
+            }
+            const progress = (introElapsed - startTime) / duration;
+            const muzzle = ship.localToWorld(muzzleLocal.clone());
+            const target = targetGuard.group.position
+              .clone()
+              .add(new THREE.Vector3(0, 1.05, 0));
+            const direction = target.clone().sub(muzzle);
+            const length = direction.length();
+            const normalizedDirection = direction.normalize();
+            const bulletPosition = muzzle
+              .clone()
+              .addScaledVector(normalizedDirection, length * progress);
+            const trailLength = Math.min(2.8, length * progress);
+            const trailStart = bulletPosition
+              .clone()
+              .addScaledVector(normalizedDirection, -trailLength);
+            trail.position.copy(trailStart).add(bulletPosition).multiplyScalar(0.5);
+            trail.quaternion.setFromUnitVectors(
+              new THREE.Vector3(0, 1, 0),
+              normalizedDirection
+            );
+            trail.scale.y = trailLength;
+            bullet.position.copy(bulletPosition);
+            trail.visible = true;
+            bullet.visible = true;
+          } else {
+            trail.visible = false;
+            bullet.visible = false;
+          }
+
+          if (
+            introActive &&
+            introElapsed >= impactAt &&
+            !impactPlayed
+          ) {
+            soundEngine.playImpact();
+            alienBullets[index].impactPlayed = true;
+          }
+        }
+      );
+
+      const gateProgress = introStartTime === null
+        ? 0
+        : THREE.MathUtils.clamp(
+            (introElapsed - gateOpenStart) / gateOpenDuration,
+            0,
+            1
+          );
+      const gateEase = gateProgress * gateProgress * (3 - 2 * gateProgress);
+      gateLeaves[0].position.x = -2.05 - gateEase * 6.3;
+      gateLeaves[1].position.x = 2.05 + gateEase * 6.3;
+      if (
+        introActive &&
+        introElapsed >= gateOpenStart &&
+        !gateSoundPlayed
+      ) {
+        soundEngine.playDoorOpen();
+        gateSoundPlayed = true;
+      }
+
+      shield.visible = shieldStrength > 0.015;
+      shield.material.opacity = shieldStrength * 0.62;
+      shield.scale.setScalar(1 + (1 - shieldStrength) * 0.16);
+      shieldFlash.intensity = shieldStrength * 34;
+
+      // Scroll down moves the ship forward; scroll up moves it backward.
       const bankRoll = -Math.cos(smoothedProgress * Math.PI * 5) * 0.18 - velocity * 1.4;
-      const pitchTilt = -Math.min(0.24, Math.abs(velocity) * 6.5);
+      const pitchTilt = THREE.MathUtils.clamp(-velocity * 6.5, -0.24, 0.24);
       ship.rotation.z = THREE.MathUtils.lerp(ship.rotation.z, bankRoll, 0.12);
       ship.rotation.x = THREE.MathUtils.lerp(ship.rotation.x, pitchTilt, 0.12);
 
@@ -413,6 +894,15 @@ export default function PortfolioStage3D({ scrollProgress = 0 }) {
       camera.position.z += (desiredCamZ - camera.position.z) * 0.12;
       camera.lookAt(weaveX * 0.8, hoverY - 0.15, targetShipZ - 3.2);
 
+      // A quick forward or backward scroll stretch gives the chase camera speed feedback.
+      const speedFov = THREE.MathUtils.clamp(
+        getResponsiveFov() + Math.abs(velocity) * 95,
+        getResponsiveFov(),
+        getResponsiveFov() + 9
+      );
+      camera.fov += (speedFov - camera.fov) * 0.08;
+      camera.updateProjectionMatrix();
+
       monuments.forEach((m, i) => {
         m.rotation.y = t * 0.55 + i;
         m.rotation.x = t * 0.3;
@@ -430,6 +920,30 @@ export default function PortfolioStage3D({ scrollProgress = 0 }) {
       floorTex.dispose();
       pillarGeo.dispose();
       pGeo.dispose();
+      roomLabelTextures.forEach((texture) => texture.dispose());
+      const disposeObjectResources = (object) => {
+        object.traverse((child) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (Array.isArray(child.material)) {
+              child.material.forEach((material) => material.dispose());
+            } else {
+              child.material.dispose();
+            }
+          }
+        });
+      };
+      guards.forEach(({ group }) => disposeObjectResources(group));
+      disposeObjectResources(shield);
+      disposeObjectResources(entranceGate);
+      bulletGeometry.dispose();
+      bulletMaterial.dispose();
+      trailGeometry.dispose();
+      trailMaterial.dispose();
+      alienBulletGeometry.dispose();
+      alienBulletMaterial.dispose();
+      alienTrailGeometry.dispose();
+      alienTrailMaterial.dispose();
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);

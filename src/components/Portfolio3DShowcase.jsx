@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDown, FileText } from 'lucide-react';
+import { ArrowDown, FileText, Volume2, VolumeX } from 'lucide-react';
 import PortfolioStage3D from './PortfolioStage3D';
 import TypewriterDisplay from './TypewriterDisplay';
 import { ASSETS, RESUME } from '../data/resumeData';
-
-gsap.registerPlugin(ScrollTrigger);
+import { soundEngine } from '../utils/soundEngine';
 
 const ROOMS = [
-  { id: 'room-0', label: '01 · Atrium', accent: '#ff6a4d' },
+  { id: 'room-0', label: '01 · About', accent: '#ff6a4d' },
   { id: 'room-1', label: '02 · Projects', accent: '#22d3ee' },
   { id: 'room-2', label: '03 · Internships', accent: '#a855f7' },
   { id: 'room-3', label: '04 · Skills', accent: '#f59e0b' },
@@ -20,38 +17,118 @@ const ROOMS = [
 export default function Portfolio3DShowcase() {
   const scrollerRef = useRef(null);
   const trackRef = useRef(null);
+  const introStartedRef = useRef(false);
+  const introInProgressRef = useRef(false);
+  const introTimersRef = useRef([]);
+  const musicEnabledRef = useRef(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeRoom, setActiveRoom] = useState(0);
+  const [introStarted, setIntroStarted] = useState(false);
+  const [introComplete, setIntroComplete] = useState(false);
+  const [musicEnabled, setMusicEnabled] = useState(true);
+  const [introCaption, setIntroCaption] = useState('SCROLL TO ENTER ABOUT');
 
-  // Continuous natural scroll drives the Alien Ship smoothly from Room 1 to Room 6
+  // Every scroll movement updates the ship directly. Using the scroller's
+  // real scroll position avoids relying on ScrollTrigger's element geometry.
   useEffect(() => {
     const scroller = scrollerRef.current;
     const track = trackRef.current;
     if (!scroller || !track) return;
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        scroller,
-        trigger: track,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: (self) => {
-          const p = self.progress;
-          setScrollProgress(p);
-          const idx = Math.min(ROOMS.length - 1, Math.round(p * (ROOMS.length - 1)));
-          setActiveRoom(idx);
-        },
-      });
-    }, scrollerRef);
+    let frameId = 0;
 
-    return () => ctx.revert();
+    const beginIntro = () => {
+      if (introStartedRef.current) return;
+      introStartedRef.current = true;
+      introInProgressRef.current = true;
+      setIntroStarted(true);
+      setIntroCaption('UNIDENTIFIED CRAFT APPROACHING');
+      if (musicEnabledRef.current) soundEngine.startMusic();
+
+      introTimersRef.current = [
+        window.setTimeout(
+          () => setIntroCaption('TWO SECURITY GUARDS FIRING'),
+          1800
+        ),
+        window.setTimeout(
+          () => setIntroCaption('ALIEN SHIP RETURNING FIRE'),
+          4300
+        ),
+        window.setTimeout(
+          () => setIntroCaption('ABOUT GATE OPENING'),
+          5700
+        ),
+        window.setTimeout(() => {
+          introInProgressRef.current = false;
+          setIntroComplete(true);
+          setIntroCaption('');
+        }, 7600),
+      ];
+    };
+
+    const updateFromScroll = () => {
+      frameId = 0;
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      const progress = maxScroll > 0
+        ? Math.min(Math.max(scroller.scrollTop / maxScroll, 0), 1)
+        : 0;
+      setScrollProgress(progress);
+      const index = Math.min(
+        ROOMS.length - 1,
+        Math.round(progress * (ROOMS.length - 1))
+      );
+      setActiveRoom(index);
+    };
+
+    const onScroll = () => {
+      if (!frameId) frameId = window.requestAnimationFrame(updateFromScroll);
+    };
+
+    const onWheel = (event) => {
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll <= 0) return;
+
+      if (!introStartedRef.current) {
+        event.preventDefault();
+        if (event.deltaY > 0) beginIntro();
+        return;
+      }
+      if (introInProgressRef.current) {
+        event.preventDefault();
+        return;
+      }
+
+      event.preventDefault();
+      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? event.deltaY * 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? event.deltaY * scroller.clientHeight
+          : event.deltaY;
+      scroller.scrollTop = Math.min(
+        Math.max(scroller.scrollTop + delta * 2.5, 0),
+        maxScroll
+      );
+    };
+
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('resize', onScroll);
+    updateFromScroll();
+
+    return () => {
+      scroller.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('resize', onScroll);
+      if (frameId) window.cancelAnimationFrame(frameId);
+      introTimersRef.current.forEach(window.clearTimeout);
+      soundEngine.stopMusic();
+    };
   }, []);
 
   const roomScripts = useMemo(
     () => [
       {
-        tag: 'ROOM 01 · ATRIUM',
+        tag: 'ROOM 01 · ABOUT',
         heading: RESUME.name,
         lines: [
           { label: 'ROLE', text: RESUME.title, highlight: true },
@@ -124,6 +201,17 @@ export default function Portfolio3DShowcase() {
     scroller.scrollTo({ top: (idx / (ROOMS.length - 1)) * maxScroll, behavior: 'smooth' });
   };
 
+  const toggleMusic = () => {
+    const enabled = !musicEnabledRef.current;
+    musicEnabledRef.current = enabled;
+    setMusicEnabled(enabled);
+    if (enabled) {
+      if (introStartedRef.current) soundEngine.startMusic();
+    } else {
+      soundEngine.stopMusic();
+    }
+  };
+
   const roomMeta = ROOMS[activeRoom];
   const currentScript = roomScripts[activeRoom];
 
@@ -133,13 +221,25 @@ export default function Portfolio3DShowcase() {
       className="fixed inset-0 z-20 overflow-y-auto overflow-x-hidden bg-[#04060c] text-slate-100"
     >
       {/* Full-Screen 3D Rooms + Realistic Alien Ship */}
-      <PortfolioStage3D scrollProgress={scrollProgress} />
+      <PortfolioStage3D
+        scrollProgress={scrollProgress}
+        introStarted={introStarted}
+      />
 
       {/* Subtle Responsive Readability Scrim (no cards, keeps 3D Alien Ship crystal clear) */}
       <div
         className="pointer-events-none fixed inset-0 z-20 bg-gradient-to-t from-[#04060c]/85 via-transparent to-[#04060c]/60 md:bg-gradient-to-r md:from-[#04060c]/85 md:via-[#04060c]/30 md:to-transparent"
         aria-hidden="true"
       />
+
+      {introCaption && (
+        <div
+          role="status"
+          className="pointer-events-none fixed left-1/2 top-20 z-40 -translate-x-1/2 rounded-full border border-cyan-300/40 bg-[#04060c]/75 px-4 py-2 text-center font-mono text-[10px] font-bold tracking-[0.18em] text-cyan-200 shadow-[0_0_24px_rgba(34,211,238,0.2)] sm:text-xs"
+        >
+          {introCaption}
+        </div>
+      )}
 
       {/* Responsive Holographic HUD & Cardless Line-by-Line Display */}
       <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between">
@@ -163,7 +263,8 @@ export default function Portfolio3DShowcase() {
                   key={r.id}
                   type="button"
                   onClick={() => jumpToRoom(idx)}
-                  className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold transition sm:px-2.5 sm:text-[11px] ${
+                  disabled={!introComplete}
+                  className={`shrink-0 rounded-md px-2 py-1 text-[10px] font-bold transition disabled:cursor-not-allowed disabled:opacity-40 sm:px-2.5 sm:text-[11px] ${
                     activeRoom === idx
                       ? 'text-slate-950'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
@@ -174,6 +275,24 @@ export default function Portfolio3DShowcase() {
                 </button>
               ))}
             </nav>
+
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={musicEnabled ? 'Turn music off' : 'Turn music on'}
+              aria-pressed={musicEnabled}
+              title={musicEnabled ? 'Music on' : 'Music off'}
+              className="inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-cyan-300 transition hover:bg-white/10 hover:text-white"
+            >
+              {musicEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
+              <span className="hidden text-[10px] font-bold sm:inline">
+                {musicEnabled ? 'Music On' : 'Music Off'}
+              </span>
+            </button>
 
             <a
               href={ASSETS.resumePdf}
@@ -188,7 +307,11 @@ export default function Portfolio3DShowcase() {
         </header>
 
         {/* Cardless Line-by-Line Typing Display (Bottom on Mobile, Left-Center on Desktop) */}
-        <main className="mx-auto flex w-full max-w-6xl flex-1 items-end px-4 pb-16 pt-4 sm:items-center sm:px-6 sm:pb-6">
+        <main
+          className={`mx-auto flex w-full max-w-6xl flex-1 items-end px-4 pb-16 pt-4 transition-opacity duration-700 sm:items-center sm:px-6 sm:pb-6 ${
+            introCaption ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
           <div className="max-h-[54vh] w-full max-w-xl overflow-y-auto pr-2 sm:max-h-[72vh]">
             <TypewriterDisplay
               roomKey={activeRoom}
@@ -201,7 +324,11 @@ export default function Portfolio3DShowcase() {
         </main>
 
         {/* Subtle Bottom-Right Scroll Cue (No Prev/Next buttons!) */}
-        <div className="flex justify-end px-4 pb-4 sm:px-6">
+        <div
+          className={`flex justify-end px-4 pb-4 transition-opacity duration-700 sm:px-6 ${
+            introCaption ? 'opacity-0' : 'opacity-100'
+          }`}
+        >
           <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-slate-300/90">
             <ArrowDown className="h-3.5 w-3.5 animate-bounce text-cyan-300" />
             <span>
