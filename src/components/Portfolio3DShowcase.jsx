@@ -13,6 +13,7 @@ const ROOMS = [
   { id: 'room-4', label: '05 · Edu & ISRO', accent: '#38bdf8' },
   { id: 'room-5', label: '06 · Contact', accent: '#10b981' },
 ];
+const SCROLL_SENSITIVITY = 1.8;
 
 export default function Portfolio3DShowcase() {
   const scrollerRef = useRef(null);
@@ -20,6 +21,7 @@ export default function Portfolio3DShowcase() {
   const introStartedRef = useRef(false);
   const introInProgressRef = useRef(false);
   const introTimersRef = useRef([]);
+  const pendingIntroScrollRef = useRef(0);
   const musicEnabledRef = useRef(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeRoom, setActiveRoom] = useState(0);
@@ -63,8 +65,29 @@ export default function Portfolio3DShowcase() {
           introInProgressRef.current = false;
           setIntroComplete(true);
           setIntroCaption('');
-        }, 7600),
+          const pendingScroll = pendingIntroScrollRef.current;
+          pendingIntroScrollRef.current = 0;
+          const scroller = scrollerRef.current;
+          if (scroller && pendingScroll !== 0) {
+            const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+            scroller.scrollTop = Math.min(
+              Math.max(scroller.scrollTop + pendingScroll, 0),
+              maxScroll
+            );
+          }
+        }, 7200),
       ];
+    };
+
+    const queueIntroScroll = (delta, maxScroll) => {
+      const roomScroll = maxScroll / (ROOMS.length - 1);
+      pendingIntroScrollRef.current = Math.min(
+        Math.max(
+          pendingIntroScrollRef.current + delta * SCROLL_SENSITIVITY,
+          -roomScroll
+        ),
+        roomScroll
+      );
     };
 
     const updateFromScroll = () => {
@@ -115,12 +138,13 @@ export default function Portfolio3DShowcase() {
       }
       if (introInProgressRef.current) {
         if (event.cancelable) event.preventDefault();
+        queueIntroScroll(delta, maxScroll);
         return;
       }
 
       if (event.cancelable) event.preventDefault();
       scroller.scrollTop = Math.min(
-        Math.max(scroller.scrollTop + delta * 2.5, 0),
+        Math.max(scroller.scrollTop + delta * SCROLL_SENSITIVITY, 0),
         maxScroll
       );
     };
@@ -136,6 +160,11 @@ export default function Portfolio3DShowcase() {
     const onWheel = (event) => {
       const maxScroll = scroller.scrollHeight - scroller.clientHeight;
       if (maxScroll <= 0) return;
+      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? event.deltaY * 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? event.deltaY * scroller.clientHeight
+          : event.deltaY;
 
       if (!introStartedRef.current) {
         event.preventDefault();
@@ -144,17 +173,13 @@ export default function Portfolio3DShowcase() {
       }
       if (introInProgressRef.current) {
         event.preventDefault();
+        queueIntroScroll(delta, maxScroll);
         return;
       }
 
       event.preventDefault();
-      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE
-        ? event.deltaY * 16
-        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-          ? event.deltaY * scroller.clientHeight
-          : event.deltaY;
       scroller.scrollTop = Math.min(
-        Math.max(scroller.scrollTop + delta * 2.5, 0),
+        Math.max(scroller.scrollTop + delta * SCROLL_SENSITIVITY, 0),
         maxScroll
       );
     };
@@ -329,7 +354,14 @@ export default function Portfolio3DShowcase() {
                       ? 'text-slate-950'
                       : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
-                  style={activeRoom === idx ? { backgroundColor: r.accent } : undefined}
+                  style={
+                    activeRoom === idx
+                      ? {
+                          backgroundColor: r.accent,
+                          boxShadow: `0 0 10px ${r.accent}88, 0 0 22px ${r.accent}44`,
+                        }
+                      : undefined
+                  }
                 >
                   {r.label}
                 </button>

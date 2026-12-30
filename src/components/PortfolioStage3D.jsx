@@ -84,7 +84,7 @@ function createFloorTileTexture() {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(14, 75);
+  tex.repeat.set(14, 98);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -281,6 +281,68 @@ function addLimb(group, start, end, radius, material) {
   );
   endJoint.position.copy(to);
   group.add(endJoint);
+}
+
+function createSemicircleCurve(radius, baseY = 0) {
+  const points = Array.from({ length: 49 }, (_, index) => {
+    const angle = Math.PI - (index / 48) * Math.PI;
+    return new THREE.Vector3(
+      Math.cos(angle) * radius,
+      baseY + Math.sin(angle) * radius,
+      0
+    );
+  });
+  return new THREE.CatmullRomCurve3(points);
+}
+
+function createSemicircleLeafGeometry(radius, side) {
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  if (side < 0) {
+    shape.lineTo(-radius, 0);
+    for (let index = 1; index <= 48; index++) {
+      const angle = Math.PI - (index / 48) * (Math.PI / 2);
+      shape.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+  } else {
+    shape.lineTo(radius, 0);
+    for (let index = 1; index <= 48; index++) {
+      const angle = (index / 48) * (Math.PI / 2);
+      shape.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    }
+  }
+  shape.lineTo(0, 0);
+  shape.closePath();
+  return new THREE.ShapeGeometry(shape);
+}
+
+function createSemicirclePartitionGeometry(outerRadius, innerRadius, side) {
+  const shape = new THREE.Shape();
+  if (side < 0) {
+    shape.moveTo(-outerRadius, 0);
+    for (let index = 1; index <= 48; index++) {
+      const angle = Math.PI - (index / 48) * (Math.PI / 2);
+      shape.lineTo(Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius);
+    }
+    shape.lineTo(0, innerRadius);
+    for (let index = 1; index <= 48; index++) {
+      const angle = Math.PI / 2 + (index / 48) * (Math.PI / 2);
+      shape.lineTo(Math.cos(angle) * innerRadius, Math.sin(angle) * innerRadius);
+    }
+  } else {
+    shape.moveTo(outerRadius, 0);
+    for (let index = 1; index <= 48; index++) {
+      const angle = (index / 48) * (Math.PI / 2);
+      shape.lineTo(Math.cos(angle) * outerRadius, Math.sin(angle) * outerRadius);
+    }
+    shape.lineTo(0, innerRadius);
+    for (let index = 1; index <= 48; index++) {
+      const angle = Math.PI / 2 - (index / 48) * (Math.PI / 2);
+      shape.lineTo(Math.cos(angle) * innerRadius, Math.sin(angle) * innerRadius);
+    }
+  }
+  shape.closePath();
+  return new THREE.ShapeGeometry(shape);
 }
 
 function buildPerson({ pose = 'standing', shirtColor = 0x2563eb, pantsColor = 0x1e293b } = {}) {
@@ -800,19 +862,19 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       color: 0xffffff,
       side: THREE.DoubleSide,
     });
-    const floorGeometry = new THREE.PlaneGeometry(18, 145);
+    const floorGeometry = new THREE.PlaneGeometry(18, 190);
     const floor = new THREE.Mesh(floorGeometry, floorCeilingMaterial);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, -56);
+    floor.position.set(0, 0, -48);
     scene.add(floor);
 
-    const ceilingGeometry = new THREE.PlaneGeometry(18, 145);
+    const ceilingGeometry = new THREE.PlaneGeometry(18, 190);
     const ceiling = new THREE.Mesh(ceilingGeometry, floorCeilingMaterial);
     ceiling.rotation.x = Math.PI / 2;
-    ceiling.position.set(0, 6.8, -56);
+    ceiling.position.set(0, 8.2, -48);
     scene.add(ceiling);
 
-    const floorCeilingRailGeometry = new THREE.BoxGeometry(0.055, 0.025, 145);
+    const floorCeilingRailGeometry = new THREE.BoxGeometry(0.055, 0.025, 190);
     const floorCeilingRailMaterial = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       emissive: 0x0284c7,
@@ -821,9 +883,9 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       roughness: 0.24,
     });
     [-6.7, -0.38, 0.38, 6.7].forEach((x) => {
-      [0.035, 6.765].forEach((y) => {
+      [0.035, 8.165].forEach((y) => {
         const rail = new THREE.Mesh(floorCeilingRailGeometry, floorCeilingRailMaterial);
-        rail.position.set(x, y, -56);
+        rail.position.set(x, y, -48);
         scene.add(rail);
       });
     });
@@ -846,17 +908,128 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       metalness: 0.78,
       roughness: 0.24,
     });
-    const windowPaneGeometry = new THREE.BoxGeometry(0.12, 4.6, 18);
+    const windowPaneGeometry = new THREE.BoxGeometry(0.12, 6.5, 18);
     const windowRailGeometry = new THREE.BoxGeometry(0.26, 0.14, 18);
-    const windowMullionGeometry = new THREE.BoxGeometry(0.26, 4.6, 0.16);
-    const sideBulkheadGeometry = new THREE.BoxGeometry(0.32, 0.9, 145);
+    const windowMullionGeometry = new THREE.BoxGeometry(0.26, 6.5, 0.16);
+    const sideBulkheadGeometry = new THREE.BoxGeometry(0.32, 0.9, 190);
+    const sideBulkheadTopGeometry = new THREE.BoxGeometry(0.32, 0.8, 190);
+    const tunnelRadius = 8;
+    const portalOpeningRadius = 4.6;
+    const tunnelArchCurve = createSemicircleCurve(tunnelRadius);
+    const tunnelGlowCurve = createSemicircleCurve(tunnelRadius - 0.28, 0.18);
+    const tunnelArchGeometry = new THREE.TubeGeometry(tunnelArchCurve, 112, 0.11, 10, false);
+    const tunnelGlowGeometry = new THREE.TubeGeometry(tunnelGlowCurve, 112, 0.075, 8, false);
+    const portalInnerArchGeometry = new THREE.TubeGeometry(
+      createSemicircleCurve(portalOpeningRadius, 0.04),
+      96,
+      0.085,
+      8,
+      false
+    );
+    const portalOuterGlowGeometry = new THREE.TubeGeometry(
+      createSemicircleCurve(tunnelRadius),
+      112,
+      0.34,
+      10,
+      false
+    );
+    const portalInnerGlowGeometry = new THREE.TubeGeometry(
+      createSemicircleCurve(portalOpeningRadius, 0.04),
+      96,
+      0.26,
+      8,
+      false
+    );
+    const portalLeftPartitionGeometry = createSemicirclePartitionGeometry(
+      tunnelRadius,
+      portalOpeningRadius,
+      -1
+    );
+    const portalRightPartitionGeometry = createSemicirclePartitionGeometry(
+      tunnelRadius,
+      portalOpeningRadius,
+      1
+    );
+    const tunnelArchMaterial = new THREE.MeshStandardMaterial({
+      color: 0x142742,
+      emissive: 0x071a36,
+      emissiveIntensity: 0.55,
+      metalness: 0.86,
+      roughness: 0.28,
+    });
+    const tunnelGlowMaterial = new THREE.MeshBasicMaterial({
+      color: 0x27ddff,
+      transparent: true,
+      opacity: 0.9,
+      toneMapped: false,
+    });
+    const tunnelRibs = new THREE.Group();
+    for (let z = 42; z >= -139; z -= 5.5) {
+      const arch = new THREE.Mesh(tunnelArchGeometry, tunnelArchMaterial);
+      arch.position.z = z;
+      tunnelRibs.add(arch);
+      const glow = new THREE.Mesh(tunnelGlowGeometry, tunnelGlowMaterial);
+      glow.position.z = z + 0.12;
+      tunnelRibs.add(glow);
+    }
+    scene.add(tunnelRibs);
+
+    const tunnelEndCapGroup = new THREE.Group();
+    const tunnelEndCapZ = -130;
+    const tunnelEndCapMaterial = new THREE.MeshBasicMaterial({
+      color: 0x176ba6,
+      side: THREE.DoubleSide,
+      fog: false,
+      toneMapped: false,
+    });
+    const tunnelEndCapSignalGeometry = new THREE.BoxGeometry(5.6, 0.14, 0.06);
+    const tunnelEndCapSignalMaterial = new THREE.MeshBasicMaterial({
+      color: 0x45e7ff,
+      fog: false,
+      toneMapped: false,
+    });
+    const tunnelEndCapFrameMaterial = new THREE.MeshBasicMaterial({
+      color: ROOM_COLORS[ROOM_COLORS.length - 1],
+      fog: false,
+      toneMapped: false,
+    });
+    const tunnelEndCapShape = new THREE.Shape();
+    tunnelEndCapShape.moveTo(-tunnelRadius, 0);
+    for (let index = 1; index <= 96; index++) {
+      const angle = Math.PI - (index / 96) * Math.PI;
+      tunnelEndCapShape.lineTo(
+        Math.cos(angle) * tunnelRadius,
+        Math.sin(angle) * tunnelRadius
+      );
+    }
+    tunnelEndCapShape.closePath();
+    const tunnelEndCapGeometry = new THREE.ShapeGeometry(tunnelEndCapShape);
+    const endCapPanel = new THREE.Mesh(tunnelEndCapGeometry, tunnelEndCapMaterial);
+    endCapPanel.position.z = tunnelEndCapZ;
+    const endCapOuterFrame = new THREE.Mesh(tunnelArchGeometry, tunnelEndCapFrameMaterial);
+    endCapOuterFrame.position.z = tunnelEndCapZ + 0.22;
+    const endCapInnerFrame = new THREE.Mesh(portalInnerArchGeometry, tunnelEndCapFrameMaterial);
+    endCapInnerFrame.position.z = tunnelEndCapZ + 0.26;
+    const endCapSignals = [1.5, 3.4, 5.3].map((y) => {
+      const signal = new THREE.Mesh(tunnelEndCapSignalGeometry, tunnelEndCapSignalMaterial);
+      signal.position.set(0, y, tunnelEndCapZ + 0.32);
+      return signal;
+    });
+    tunnelEndCapGroup.add(
+      endCapPanel,
+      endCapOuterFrame,
+      endCapInnerFrame,
+      ...endCapSignals
+    );
+    scene.add(tunnelEndCapGroup);
+
     const exteriorStarCount = 360;
     const exteriorStarPositions = new Float32Array(exteriorStarCount * 3);
     for (let i = 0; i < exteriorStarCount; i++) {
       const side = Math.random() < 0.5 ? -1 : 1;
       exteriorStarPositions[i * 3] = side * (10 + Math.random() * 21);
       exteriorStarPositions[i * 3 + 1] = 0.8 + Math.random() * 5.2;
-      exteriorStarPositions[i * 3 + 2] = 12 - Math.random() * 140;
+      exteriorStarPositions[i * 3 + 2] = 48 - Math.random() * 190;
     }
     const exteriorStarGeometry = new THREE.BufferGeometry();
     exteriorStarGeometry.setAttribute(
@@ -872,20 +1045,28 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
     const exteriorStars = new THREE.Points(exteriorStarGeometry, exteriorStarMaterial);
     scene.add(exteriorStars);
 
+    const windowSectionCenters = [
+      36,
+      18,
+      ...ROOM_COLORS.map((_, index) => -index * ROOM_SPACING),
+      -128,
+    ];
     [-1, 1].forEach((side) => {
-      [0.45, 6.35].forEach((y) => {
-        const bulkhead = new THREE.Mesh(sideBulkheadGeometry, windowFrameMaterial);
-        bulkhead.position.set(side * 8.96, y, -56);
+      [
+        { y: 0.45, geometry: sideBulkheadGeometry },
+        { y: 7.8, geometry: sideBulkheadTopGeometry },
+      ].forEach(({ y, geometry }) => {
+        const bulkhead = new THREE.Mesh(geometry, windowFrameMaterial);
+        bulkhead.position.set(side * 8.96, y, -48);
         scene.add(bulkhead);
       });
 
-      ROOM_COLORS.forEach((_, idx) => {
-        const roomZ = -idx * ROOM_SPACING;
+      windowSectionCenters.forEach((roomZ) => {
         const pane = new THREE.Mesh(windowPaneGeometry, windowGlassMaterial);
-        pane.position.set(side * 8.78, 3.35, roomZ);
+        pane.position.set(side * 8.78, 4.15, roomZ);
         scene.add(pane);
 
-        [1.04, 5.66].forEach((y) => {
+        [0.9, 7.4].forEach((y) => {
           const rail = new THREE.Mesh(windowRailGeometry, windowFrameMaterial);
           rail.position.set(side * 8.72, y, roomZ);
           scene.add(rail);
@@ -893,7 +1074,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
 
         [-8.92, 0, 8.92].forEach((offset) => {
           const mullion = new THREE.Mesh(windowMullionGeometry, windowFrameMaterial);
-          mullion.position.set(side * 8.72, 3.35, roomZ + offset);
+          mullion.position.set(side * 8.72, 4.15, roomZ + offset);
           scene.add(mullion);
         });
       });
@@ -908,21 +1089,8 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       metalness: 0.7,
       roughness: 0.25,
     });
-    const entranceHeader = new THREE.Mesh(
-      new THREE.BoxGeometry(8.2, 0.18, 0.28),
-      entranceFrameMaterial
-    );
-    entranceHeader.position.set(0, 5.6, 0);
-    entranceGate.add(entranceHeader);
-
-    [-4.1, 4.1].forEach((x) => {
-      const jamb = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 5.6, 0.28),
-        entranceFrameMaterial
-      );
-      jamb.position.set(x, 2.8, 0);
-      entranceGate.add(jamb);
-    });
+    const entranceArch = new THREE.Mesh(tunnelArchGeometry.clone(), entranceFrameMaterial);
+    entranceGate.add(entranceArch);
     const gateMaterial = new THREE.MeshStandardMaterial({
       color: 0x0b2233,
       emissive: 0x064e64,
@@ -931,28 +1099,20 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       roughness: 0.38,
     });
     const gateLeaves = [-1, 1].map((side) => {
-      const leaf = new THREE.Mesh(
-        new THREE.BoxGeometry(4.1, 4.8, 0.32),
-        gateMaterial
-      );
-      leaf.position.set(side * 2.05, 2.45, 0.05);
-      const stripe = new THREE.Mesh(
-        new THREE.BoxGeometry(0.07, 4.3, 0.04),
-        entranceFrameMaterial
-      );
-      stripe.position.set(-side * 1.85, 0, 0.19);
-      leaf.add(stripe);
+      const leaf = new THREE.Mesh(createSemicircleLeafGeometry(tunnelRadius, side), gateMaterial);
+      leaf.position.set(0, 0, 0.05);
       entranceGate.add(leaf);
       return leaf;
     });
     scene.add(entranceGate);
 
     // 6 Architectural Rooms & Glowing Portal Doorways
-    const pillarGeo = new THREE.BoxGeometry(0.45, 6.6, 0.45);
+    const pillarGeo = new THREE.BoxGeometry(0.36, 4, 0.36);
     const pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.25 });
     const roomLabelTextures = [];
-    const portalDividerGeometry = new THREE.PlaneGeometry(4.9, 6.8);
+    const portalFrameMaterials = [];
     const portalDividerMaterials = [];
+    const portalGlowMaterials = [];
 
     ROOM_COLORS.forEach((hex, idx) => {
       const rz = -idx * ROOM_SPACING;
@@ -968,23 +1128,37 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       pad.position.set(0, 0.02, rz);
       scene.add(pad);
 
-      [-7.2, 7.2].forEach((px) => {
+      [-6.6, 6.6].forEach((px) => {
         const p = new THREE.Mesh(pillarGeo, pillarMat);
-        p.position.set(px, 3.3, rz);
+        p.position.set(px, 2, rz);
         scene.add(p);
       });
 
       if (idx < ROOM_COLORS.length - 1) {
         const portalZ = rz - ROOM_SPACING / 2;
-        const pMat = new THREE.MeshBasicMaterial({ color: ROOM_COLORS[idx + 1] });
-        const arch = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.16, 0.26), pMat);
-        arch.position.set(0, 5.6, portalZ);
-        const jambL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 5.6, 0.26), pMat);
-        jambL.position.set(-4.1, 2.8, portalZ);
-        const jambR = jambL.clone();
-        jambR.position.x = 4.1;
-
         const dividerColor = ROOM_COLORS[idx + 1];
+        const pMat = new THREE.MeshBasicMaterial({
+          color: dividerColor,
+          toneMapped: false,
+        });
+        portalFrameMaterials.push(pMat);
+        const arch = new THREE.Mesh(tunnelArchGeometry, pMat);
+        arch.position.z = portalZ;
+        const innerArch = new THREE.Mesh(portalInnerArchGeometry, pMat);
+        innerArch.position.z = portalZ + 0.04;
+        const glowMat = new THREE.MeshBasicMaterial({
+          color: dividerColor,
+          transparent: true,
+          opacity: 0.2,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          toneMapped: false,
+        });
+        portalGlowMaterials.push(glowMat);
+        const outerGlow = new THREE.Mesh(portalOuterGlowGeometry, glowMat);
+        outerGlow.position.z = portalZ - 0.055;
+        const innerGlow = new THREE.Mesh(portalInnerGlowGeometry, glowMat);
+        innerGlow.position.z = portalZ - 0.015;
         const divMat = new THREE.MeshBasicMaterial({
           color: dividerColor,
           transparent: true,
@@ -993,11 +1167,11 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
           depthWrite: false,
         });
         portalDividerMaterials.push(divMat);
-        const sideL = new THREE.Mesh(portalDividerGeometry, divMat);
-        sideL.position.set(-6.55, 3.4, portalZ);
-        const sideR = new THREE.Mesh(portalDividerGeometry, divMat);
-        sideR.position.set(6.55, 3.4, portalZ);
-        scene.add(arch, jambL, jambR, sideL, sideR);
+        const sideL = new THREE.Mesh(portalLeftPartitionGeometry, divMat);
+        const sideR = new THREE.Mesh(portalRightPartitionGeometry, divMat);
+        sideL.position.z = portalZ + 0.02;
+        sideR.position.z = portalZ + 0.02;
+        scene.add(outerGlow, innerGlow, arch, innerArch, sideL, sideR);
       }
 
       const labelTexture = createRoomLabelTexture(ROOM_NAMES[idx], hex);
@@ -1108,7 +1282,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
     });
 
     const shield = new THREE.Mesh(
-      new THREE.SphereGeometry(2.45, 24, 16),
+      new THREE.SphereGeometry(2, 24, 16),
       new THREE.MeshBasicMaterial({
         color: 0x22d3ee,
         transparent: true,
@@ -1120,7 +1294,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
     );
     shield.visible = false;
     ship.add(shield);
-    const shieldFlash = new THREE.PointLight(0x22d3ee, 0, 11);
+    const shieldFlash = new THREE.PointLight(0x22d3ee, 0, 7);
     ship.add(shieldFlash);
 
     // Star/Dust Particles (1 draw call)
@@ -1168,9 +1342,13 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
     let shieldSoundPlayed = false;
     let gateSoundPlayed = false;
     let introStartTime = null;
+    let previousFrameTime = 0;
 
     const animate = () => {
       const t = clock.getElapsedTime();
+      const frameDelta = Math.min(Math.max(t - previousFrameTime, 0), 0.05);
+      previousFrameTime = t;
+      const progressSmoothing = 1 - Math.exp(-frameDelta * 8);
       if (introStartedRef.current && introStartTime === null) {
         introStartTime = t;
       }
@@ -1182,7 +1360,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       const introActive = introStartTime !== null && introProgress < 1;
       const targetProgress = THREE.MathUtils.clamp(progressRef.current, 0, 1);
       const velocity = targetProgress - smoothedProgress;
-      smoothedProgress += velocity * 0.035;
+      smoothedProgress += velocity * progressSmoothing;
 
       // Ship position & realistic flight banking along S-curve through rooms
       const isMobile = window.innerWidth < 768;
@@ -1326,8 +1504,8 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
             1
           );
       const gateEase = gateProgress * gateProgress * (3 - 2 * gateProgress);
-      gateLeaves[0].position.x = -2.05 - gateEase * 6.3;
-      gateLeaves[1].position.x = 2.05 + gateEase * 6.3;
+      gateLeaves[0].position.x = -gateEase * (tunnelRadius + 0.2);
+      gateLeaves[1].position.x = gateEase * (tunnelRadius + 0.2);
       gateLeaves.forEach((leaf) => {
         leaf.visible = gateProgress < 1;
       });
@@ -1341,15 +1519,16 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       }
 
       shield.visible = shieldStrength > 0.015;
-      shield.material.opacity = shieldStrength * 0.62;
-      shield.scale.setScalar(1 + (1 - shieldStrength) * 0.16);
-      shieldFlash.intensity = shieldStrength * 34;
+      shield.material.opacity = shieldStrength * 0.4;
+      shield.scale.setScalar(1 + (1 - shieldStrength) * 0.08);
+      shieldFlash.intensity = shieldStrength * 18;
 
       // Scroll down moves the ship forward; scroll up moves it backward.
       const bankRoll = -Math.cos(smoothedProgress * Math.PI * 5) * 0.18 - velocity * 1.4;
       const pitchTilt = THREE.MathUtils.clamp(-velocity * 6.5, -0.24, 0.24);
-      ship.rotation.z = THREE.MathUtils.lerp(ship.rotation.z, bankRoll, 0.12);
-      ship.rotation.x = THREE.MathUtils.lerp(ship.rotation.x, pitchTilt, 0.12);
+      const rotationSmoothing = 1 - Math.exp(-frameDelta * 8);
+      ship.rotation.z = THREE.MathUtils.lerp(ship.rotation.z, bankRoll, rotationSmoothing);
+      ship.rotation.x = THREE.MathUtils.lerp(ship.rotation.x, pitchTilt, rotationSmoothing);
 
       // Ship internal animations
       emitterRing.rotation.y = t * 1.6;
@@ -1359,6 +1538,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
         f.scale.set(1, thrust, 1);
       });
       tractorBeam.material.opacity = 0.09 + Math.sin(t * 3) * 0.04;
+      tunnelGlowMaterial.opacity = 0.82 + Math.sin(t * 2.1) * 0.08;
 
       // Sync ship glow color gently to active room
       const roomIdx = Math.min(ROOM_COLORS.length - 1, Math.round(smoothedProgress * (ROOM_COLORS.length - 1)));
@@ -1370,9 +1550,10 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       const desiredCamY = (isMobile ? 3.5 : 2.85) - mouseY * 0.35;
       const desiredCamZ = targetShipZ + camOffsetZ;
 
-      camera.position.x += (desiredCamX - camera.position.x) * 0.09;
-      camera.position.y += (desiredCamY - camera.position.y) * 0.09;
-      camera.position.z += (desiredCamZ - camera.position.z) * 0.12;
+      const cameraSmoothing = 1 - Math.exp(-frameDelta * 5.7);
+      camera.position.x += (desiredCamX - camera.position.x) * cameraSmoothing;
+      camera.position.y += (desiredCamY - camera.position.y) * cameraSmoothing;
+      camera.position.z += (desiredCamZ - camera.position.z) * cameraSmoothing;
       camera.lookAt(weaveX * 0.8, hoverY - 0.15, targetShipZ - 3.2);
 
       // A quick forward or backward scroll stretch gives the chase camera speed feedback.
@@ -1381,7 +1562,8 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
         getResponsiveFov(),
         getResponsiveFov() + 9
       );
-      camera.fov += (speedFov - camera.fov) * 0.08;
+      const fovSmoothing = 1 - Math.exp(-frameDelta * 5);
+      camera.fov += (speedFov - camera.fov) * fovSmoothing;
       camera.updateProjectionMatrix();
 
       roomDisplays.forEach(({ group, animate }, i) => {
@@ -1408,13 +1590,28 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       windowRailGeometry.dispose();
       windowMullionGeometry.dispose();
       sideBulkheadGeometry.dispose();
+      sideBulkheadTopGeometry.dispose();
       windowGlassMaterial.dispose();
       windowFrameMaterial.dispose();
+      tunnelArchGeometry.dispose();
+      tunnelGlowGeometry.dispose();
+      portalInnerArchGeometry.dispose();
+      portalOuterGlowGeometry.dispose();
+      portalInnerGlowGeometry.dispose();
+      portalLeftPartitionGeometry.dispose();
+      portalRightPartitionGeometry.dispose();
+      tunnelEndCapGeometry.dispose();
+      tunnelEndCapSignalGeometry.dispose();
+      tunnelArchMaterial.dispose();
+      tunnelGlowMaterial.dispose();
+      tunnelEndCapMaterial.dispose();
+      tunnelEndCapSignalMaterial.dispose();
+      tunnelEndCapFrameMaterial.dispose();
       exteriorStarGeometry.dispose();
       exteriorStarMaterial.dispose();
       pillarGeo.dispose();
-      portalDividerGeometry.dispose();
       portalDividerMaterials.forEach((material) => material.dispose());
+      portalGlowMaterials.forEach((material) => material.dispose());
       pGeo.dispose();
       roomLabelTextures.forEach((texture) => texture.dispose());
       const disposeObjectResources = (object) => {
@@ -1437,6 +1634,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       roomDisplays.forEach(({ group }) => disposeObjectResources(group));
       disposeObjectResources(shield);
       disposeObjectResources(entranceGate);
+      portalFrameMaterials.forEach((material) => material.dispose());
       bulletGeometry.dispose();
       bulletMaterial.dispose();
       trailGeometry.dispose();
