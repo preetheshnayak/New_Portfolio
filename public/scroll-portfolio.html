@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Preethesh P Nayak — Software Developer &amp; Data Analyst</title>
+    <meta
+      name="description"
+      content="Portfolio of Preethesh P Nayak — MCA graduate, Software Developer and Data Analyst skilled in Python, PHP, SQL, Power BI, and IoT."
+    />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- CINEMATIC SCROLL PROGRESS LINE -->
+    <div class="scroll-progress" aria-hidden="true">
+      <div class="scroll-progress__bar" data-scroll-bar></div>
+    </div>
+
+    <!-- MUTED LOOPING BACKGROUND VIDEO -->
+    <div class="bg-media" aria-hidden="true">
+      <video
+        id="bg-video"
+        class="bg-media__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        poster="assets/bg-poster.jpg"
+      >
+        <source src="assets/bg-loop.mp4" type="video/mp4" />
+      </video>
+      <canvas id="bg-fallback" class="bg-media__fallback"></canvas>
+      <div class="bg-media__scrim"></div>
+      <div class="bg-media__grid"></div>
+      <div class="bg-media__glow bg-media__glow--a"></div>
+      <div class="bg-media__glow bg-media__glow--b"></div>
+    </div>
+
+    <!-- CURSOR SPOTLIGHT -->
+    <div class="cursor-spotlight" aria-hidden="true" data-spotlight></div>
+
+    <!-- CINEMATIC CHAPTER DOTS (Right Rail) -->
+    <aside class="scene-rail" aria-label="Scroll scenes">
+      <a href="#top" class="scene-dot is-active" data-scene-link="#top" title="Intro">
+        <span>Intro</span>
+      </a>
+      <a href="#about" class="scene-dot" data-scene-link="#about" title="About">
+        <span>About</span>
+      </a>
+      <a href="#skills" class="scene-dot" data-scene-link="#skills" title="Skills">
+        <span>Skills</span>
+      </a>
+      <a href="#projects" class="scene-dot" data-scene-link="#projects" title="Projects">
+        <span>Projects</span>
+      </a>
+      <a href="#experience" class="scene-dot" data-scene-link="#experience" title="Experience">
+        <span>Experience</span>
+      </a>
+      <a href="#education" class="scene-dot" data-scene-link="#education" title="Education">
+        <span>Education</span>
+      </a>
+      <a href="#certifications" class="scene-dot" data-scene-link="#certifications" title="Certifications">
+        <span>Certifications</span>
+      </a>
+      <a href="#contact" class="scene-dot" data-scene-link="#contact" title="Contact">
+        <span>Contact</span>
+      </a>
+    </aside>
+
+    <!-- HEADER -->
+    <header class="header" id="site-header">
+      <div class="container header__inner">
+        <a class="logo" href="#top" aria-label="Preethesh P Nayak home">
+          <span class="logo__mark">PN</span>
+          <span class="logo__text">Preethesh</span>
+        </a>
+
+        <button
+          class="nav-btn"
+          type="button"
+          aria-label="Open menu"
+          aria-expanded="false"
+          data-nav-toggle
+        >
+          <span></span><span></span><span></span>
+        </button>
+
+        <nav class="nav" data-nav aria-label="Primary navigation">
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#experience">Experience</a>
+          <a href="#education">Education</a>
+          <a href="#certifications">Certifications</a>
+          <a href="#contact">Contact</a>
+        </nav>
+
+        <div class="header__tools">
+          <button
+            class="cmd-trigger"
+            type="button"
+            data-cmd-open
+            aria-label="Open command menu (Ctrl+K)"
+            title="Quick jump (Ctrl+K)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <span class="cmd-trigger__label">Jump</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+
+          <button
+            class="icon-btn theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch to light theme"
+            title="Switch to light theme"
+          >
+            <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"
+              ></path>
+            </svg>
+            <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"></path>
+            </svg>
+          </button>
+
+          <a class="btn btn--sm btn--primary header__resume" href="resume.pdf" target="_blank" rel="noreferrer">
+            Resume
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 17 17 7M9 7h8v8"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- SCENE 1: HERO -->
+      <section class="hero scene" id="top" data-scene>
+        <div class="container scene__inner">
+          <div class="hero__grid">
+            <div class="hero__content">
+              <div class="status-pill">
+                <span class="status-pill__dot" aria-hidden="true"></span>
+                <span>Open to Software Developer &amp; Data Analyst Roles</span>
+              </div>
+
+              <p class="hero__eyebrow">MCA Graduate · 2026 · Karnataka, India</p>
+              <h1 class="hero__title">
+                Preethesh <span class="grad-text">P Nayak</span>
+              </h1>
+              <p class="hero__roleline">
+                <span class="role-rotator" data-role-rotator>Software Developer</span>
+                <span class="role-cursor" aria-hidden="true"></span>
+              </p>
+
+              <p class="hero__lead">
+                Turning code, analytics, and connected hardware into reliable real-world solutions —
+                across Python, PHP, SQL, Power BI, and smart IoT systems.
+              </p>
+
+              <div class="hero__cta">
+                <a class="btn btn--primary" href="#projects">
+                  Explore Projects
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7"></path>
+                  </svg>
+                </a>
+                <a class="btn btn--glass" href="resume.pdf" target="_blank" rel="noreferrer">
+                  View Resume
+                </a>
+                <button class="btn btn--ghost" type="button" data-copy-email="preetheshnayak61@gmail.com">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Copy Email</span>
+                </button>
+              </div>
+
+              <div class="hero__socials">
+                <a
+                  href="https://www.linkedin.com/in/preethesh-p-nayak-819914328"
+                  target="_blank"
+                  rel="noreferrer"
+                  class="social-link"
+                >
+                  <img src="assets/logos/linkedin.svg" alt="" class="social-link__icon" /> LinkedIn
+                </a>
+                <a href="tel:+919480253717" class="social-link">
+                  <span class="social-link__dot social-link__dot--gold"></span> +91 9480253717
+                </a>
+                <a href="mailto:preetheshnayak61@gmail.com" class="social-link">
+                  <span class="social-link__dot social-link__dot--emerald"></span> Email
+                </a>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE 3D SKILL ORBIT -->
+            <div class="hero__stage" data-tilt data-tilt-max="6">
+              <div class="stage-card glass-card">
+                <div class="stage-card__hud">
+                  <span class="hud-chip">
+                    <span class="hud-chip__pulse"></span>
+                    SKILL ORBIT · 3D
+                  </span>
+                  <span class="hud-chip hud-chip--muted">Drag to spin</span>
+                </div>
+
+                <div class="stage-canvas-wrap" id="hero-3d-wrap">
+                  <canvas id="hero-3d" aria-label="Interactive 3D skill orbit model"></canvas>
+                  <div class="stage-badges" aria-hidden="true">
+                    <span class="orbit-tag orbit-tag--1"><img src="assets/logos/python.svg" alt="" />Python</span>
+                    <span class="orbit-tag orbit-tag--2"><img src="assets/logos/powerbi.svg" alt="" />Power BI</span>
+                    <span class="orbit-tag orbit-tag--3"><img src="assets/logos/mysql.svg" alt="" />SQL</span>
+                    <span class="orbit-tag orbit-tag--4"><img src="assets/logos/php.svg" alt="" />PHP</span>
+                    <span class="orbit-tag orbit-tag--5"><img src="assets/logos/iot.svg" alt="" />IoT · ESP32</span>
+                  </div>
+                </div>
+
+                <div class="stage-card__footer">
+                  <div>
+                    <span class="mono-label">Location</span>
+                    <strong>Sullia, D K · IN</strong>
+                  </div>
+                  <div>
+                    <span class="mono-label">Focus</span>
+                    <strong>SWE · Analytics</strong>
+                  </div>
+                  <div>
+                    <span class="mono-label">Ambient Loop</span>
+                    <strong class="text-gold">Muted · Active</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI STRIP -->
+          <div class="kpi-strip">
+            <div class="kpi glass-card">
+              <span class="kpi__value">MCA ’26</span>
+              <span class="kpi__label">VCET · Post Graduate</span>
+            </div>
+            <div class="kpi glass-card">
+              <span class="kpi__value">02</span>
+              <span class="kpi__label">Industry Internships</span>
+            </div>
+            <div class="kpi glass-card">
+              <span class="kpi__value">02</span>
+              <span class="kpi__label">Featured Projects</span>
+            </div>
+            <div class="kpi glass-card">
+              <span class="kpi__value">05</span>
+              <span class="kpi__label">Certifications &amp; Papers</span>
+            </div>
+          </div>
+
+          <a class="scroll-cue" href="#about" aria-label="Scroll to About">
+            <span class="scroll-cue__mouse"><i></i></span>
+            <span>Scroll to explore</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- TECH STACK LOGO MARQUEE -->
+      <section class="logo-marquee" aria-label="Technologies and tools">
+        <div class="logo-marquee__track">
+          <div class="logo-marquee__group">
+            <span class="logo-tile"><img src="assets/logos/python.svg" alt="Python" />Python</span>
+            <span class="logo-tile"><img src="assets/logos/html5.svg" alt="HTML5" />HTML5</span>
+            <span class="logo-tile"><img src="assets/logos/css3.svg" alt="CSS3" />CSS3</span>
+            <span class="logo-tile"><img src="assets/logos/javascript.svg" alt="JavaScript" />JavaScript</span>
+            <span class="logo-tile"><img src="assets/logos/php.svg" alt="PHP" />PHP</span>
+            <span class="logo-tile"><img src="assets/logos/mysql.svg" alt="MySQL" />MySQL</span>
+            <span class="logo-tile"><img src="assets/logos/sql.svg" alt="SQL" />SQL</span>
+            <span class="logo-tile"><img src="assets/logos/powerbi.svg" alt="Power BI" />Power BI</span>
+            <span class="logo-tile"><img src="assets/logos/bootstrap.svg" alt="Bootstrap" />Bootstrap</span>
+            <span class="logo-tile"><img src="assets/logos/c.svg" alt="C" />C</span>
+            <span class="logo-tile"><img src="assets/logos/cplusplus.svg" alt="C++" />C++</span>
+            <span class="logo-tile"><img src="assets/logos/github.svg" alt="GitHub" class="logo-invert" />GitHub</span>
+            <span class="logo-tile"><img src="assets/logos/vscode.svg" alt="VS Code" />VS Code</span>
+            <span class="logo-tile"><img src="assets/logos/api.svg" alt="REST APIs" />REST APIs</span>
+            <span class="logo-tile"><img src="assets/logos/iot.svg" alt="ESP32 IoT" />ESP32 · IoT</span>
+            <span class="logo-tile"><img src="assets/logos/blynk.svg" alt="Blynk" />Blynk</span>
+            <span class="logo-tile"><img src="assets/logos/msoffice.svg" alt="MS Office" />MS Office</span>
+          </div>
+          <div class="logo-marquee__group" aria-hidden="true">
+            <span class="logo-tile"><img src="assets/logos/python.svg" alt="" />Python</span>
+            <span class="logo-tile"><img src="assets/logos/html5.svg" alt="" />HTML5</span>
+            <span class="logo-tile"><img src="assets/logos/css3.svg" alt="" />CSS3</span>
+            <span class="logo-tile"><img src="assets/logos/javascript.svg" alt="" />JavaScript</span>
+            <span class="logo-tile"><img src="assets/logos/php.svg" alt="" />PHP</span>
+            <span class="logo-tile"><img src="assets/logos/mysql.svg" alt="" />MySQL</span>
+            <span class="logo-tile"><img src="assets/logos/sql.svg" alt="" />SQL</span>
+            <span class="logo-tile"><img src="assets/logos/powerbi.svg" alt="" />Power BI</span>
+            <span class="logo-tile"><img src="assets/logos/bootstrap.svg" alt="" />Bootstrap</span>
+            <span class="logo-tile"><img src="assets/logos/c.svg" alt="" />C</span>
+            <span class="logo-tile"><img src="assets/logos/cplusplus.svg" alt="" />C++</span>
+            <span class="logo-tile"><img src="assets/logos/github.svg" alt="" class="logo-invert" />GitHub</span>
+            <span class="logo-tile"><img src="assets/logos/vscode.svg" alt="" />VS Code</span>
+            <span class="logo-tile"><img src="assets/logos/api.svg" alt="" />REST APIs</span>
+            <span class="logo-tile"><img src="assets/logos/iot.svg" alt="" />ESP32 · IoT</span>
+            <span class="logo-tile"><img src="assets/logos/blynk.svg" alt="" />Blynk</span>
+            <span class="logo-tile"><img src="assets/logos/msoffice.svg" alt="" />MS Office</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: ABOUT -->
+      <section class="section scene" id="about" data-scene>
+        <div class="container scene__inner">
+          <div class="section__head">
+            <p class="section__label">About</p>
+            <h2>Profile &amp; Career Snapshot</h2>
+          </div>
+
+          <div class="bento">
+            <article class="bento__card bento__card--wide glass-card" data-tilt data-tilt-max="4">
+              <div class="bento__eyebrow">Summary</div>
+              <h3>Engineering practicality with analytical clarity</h3>
+              <p class="bento__text">
+                MCA graduate with a strong foundation in software development, programming, and
+                database management. Hands-on experience in <strong>Python</strong>,
+                <strong>PHP</strong>, <strong>SQL</strong>, <strong>Power BI</strong>, and
+                <strong>IoT</strong> through internships and academic projects. Seeking an
+                entry-level <strong>Software Developer</strong> or <strong>Data Analyst</strong>
+                role to build impactful products and drive measurable growth.
+              </p>
+              <div class="chip-row">
+                <span class="chip">Problem-Solving</span>
+                <span class="chip">Leadership</span>
+                <span class="chip">Communication</span>
+                <span class="chip">Time Management</span>
+                <span class="chip">Teamwork &amp; Collaboration</span>
+              </div>
+            </article>
+
+            <article class="bento__card glass-card" data-tilt data-tilt-max="6">
+              <div class="bento__eyebrow">Target Roles</div>
+              <ul class="role-list">
+                <li>
+                  <span class="role-list__icon">01</span>
+                  <div>
+                    <strong>Software Developer</strong>
+                    <span>PHP, Python, Web, REST APIs</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="role-list__icon">02</span>
+                  <div>
+                    <strong>Data Analyst</strong>
+                    <span>Python, SQL, Power BI, KPIs</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="role-list__icon">03</span>
+                  <div>
+                    <strong>IoT / Full-Stack Intern</strong>
+                    <span>ESP32, MySQL, Sensors</span>
+                  </div>
+                </li>
+              </ul>
+            </article>
+
+            <article class="bento__card glass-card" data-tilt data-tilt-max="6">
+              <div class="bento__eyebrow">Direct Contact</div>
+              <div class="quick-info">
+                <div>
+                  <span class="mono-label">Location</span>
+                  <strong>Sullia, D K, Karnataka — 574239</strong>
+                </div>
+                <div>
+                  <span class="mono-label">Email</span>
+                  <a href="mailto:preetheshnayak61@gmail.com">preetheshnayak61@gmail.com</a>
+                </div>
+                <div>
+                  <span class="mono-label">Phone / WhatsApp</span>
+                  <a href="tel:+919480253717">+91 9480253717</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="bento__card bento__card--accent glass-card" data-tilt data-tilt-max="5">
+              <div class="bento__eyebrow">Research &amp; Recognition</div>
+              <h3>ISRO Certified &amp; Conference Presenter</h3>
+              <p class="bento__text">
+                Completed two ISRO courses in remote sensing data analytics and Python/ML geodata
+                processing, and presented papers at <strong>DRISHTI-2025</strong> (KrishiMitra) and
+                <strong>TECHNOVA 2025</strong> (IoT Water Tank Management).
+              </p>
+              <a class="inline-link" href="#certifications">View all 5 certifications →</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: SKILLS -->
+      <section class="section scene" id="skills" data-scene>
+        <div class="container scene__inner">
+          <div class="section__head">
+            <p class="section__label">Skills</p>
+            <h2>Technical Capabilities</h2>
+          </div>
+
+          <div class="skills-grid">
+            <article class="skill-card glass-card" data-tilt data-tilt-max="7">
+              <div class="skill-card__top">
+                <span class="skill-card__index">01</span>
+                <span class="skill-card__badge">Core</span>
+              </div>
+              <h3>Programming Languages</h3>
+              <div class="tag-cloud">
+                <span class="logo-chip"><img src="assets/logos/python.svg" alt="" />Python</span>
+                <span class="logo-chip"><img src="assets/logos/php.svg" alt="" />PHP</span>
+                <span class="logo-chip"><img src="assets/logos/c.svg" alt="" />C</span>
+                <span class="logo-chip"><img src="assets/logos/cplusplus.svg" alt="" />C++</span>
+              </div>
+            </article>
+
+            <article class="skill-card glass-card" data-tilt data-tilt-max="7">
+              <div class="skill-card__top">
+                <span class="skill-card__index">02</span>
+                <span class="skill-card__badge">Frontend / API</span>
+              </div>
+              <h3>Web Technologies</h3>
+              <div class="tag-cloud">
+                <span class="logo-chip"><img src="assets/logos/html5.svg" alt="" />HTML5</span>
+                <span class="logo-chip"><img src="assets/logos/css3.svg" alt="" />CSS3</span>
+                <span class="logo-chip"><img src="assets/logos/javascript.svg" alt="" />JavaScript</span>
+                <span class="logo-chip"><img src="assets/logos/bootstrap.svg" alt="" />Bootstrap</span>
+                <span class="logo-chip"><img src="assets/logos/api.svg" alt="" />REST APIs</span>
+              </div>
+            </article>
+
+            <article class="skill-card glass-card" data-tilt data-tilt-max="7">
+              <div class="skill-card__top">
+                <span class="skill-card__index">03</span>
+                <span class="skill-card__badge">Data</span>
+              </div>
+              <h3>Databases &amp; Querying</h3>
+              <div class="tag-cloud">
+                <span class="logo-chip"><img src="assets/logos/mysql.svg" alt="" />MySQL</span>
+                <span class="logo-chip"><img src="assets/logos/sql.svg" alt="" />SQL</span>
+              </div>
+            </article>
+
+            <article class="skill-card glass-card" data-tilt data-tilt-max="7">
+              <div class="skill-card__top">
+                <span class="skill-card__index">04</span>
+                <span class="skill-card__badge">BI &amp; Workflow</span>
+              </div>
+              <h3>Tools &amp; Platforms</h3>
+              <div class="tag-cloud">
+                <span class="logo-chip"><img src="assets/logos/powerbi.svg" alt="" />Power BI</span>
+                <span class="logo-chip"><img src="assets/logos/github.svg" alt="" class="logo-invert" />GitHub</span>
+                <span class="logo-chip"><img src="assets/logos/vscode.svg" alt="" />VS Code</span>
+                <span class="logo-chip"><img src="assets/logos/msoffice.svg" alt="" />MS Office</span>
+                <span class="logo-chip"><img src="assets/logos/blynk.svg" alt="" />Blynk</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: PROJECTS (3D FLIP) -->
+      <section class="section scene" id="projects" data-scene>
+        <div class="container scene__inner">
+          <div class="section__head section__head--row">
+            <div>
+              <p class="section__label">Projects</p>
+              <h2>Featured Work</h2>
+            </div>
+            <p class="section__hint">Hover or tap any card to flip in 3D ↻</p>
+          </div>
+
+          <div class="projects-grid">
+            <article class="proj-flip" tabindex="0" role="button" aria-label="Flip Fertilizer Management System card">
+              <div class="proj-flip__inner">
+                <div class="proj-flip__face proj-flip__front glass-card">
+                  <div class="proj-flip__top">
+                    <span class="proj-type">Full-Stack Web</span>
+                    <span class="proj-num">01</span>
+                  </div>
+                  <div class="proj-visual proj-visual--web" aria-hidden="true">
+                    <div class="mini-grid-cube">
+                      <span></span><span></span><span></span><span></span>
+                    </div>
+                  </div>
+                  <div class="proj-flip__body">
+                    <h3>Fertilizer Management System</h3>
+                    <p class="proj-flip__sub">CRUD workflows, database architecture &amp; PHP backend engineering.</p>
+                    <div class="tag-cloud">
+                      <span class="logo-chip"><img src="assets/logos/php.svg" alt="" />PHP</span>
+                      <span class="logo-chip"><img src="assets/logos/mysql.svg" alt="" />MySQL</span>
+                      <span class="logo-chip"><img src="assets/logos/html5.svg" alt="" />HTML5</span>
+                      <span class="logo-chip"><img src="assets/logos/css3.svg" alt="" />CSS3</span>
+                      <span class="logo-chip"><img src="assets/logos/javascript.svg" alt="" />JavaScript</span>
+                    </div>
+                  </div>
+                  <div class="proj-flip__foot">
+                    <span>Hover to view details</span>
+                    <span>↻</span>
+                  </div>
+                </div>
+
+                <div class="proj-flip__face proj-flip__back glass-card">
+                  <span class="proj-type proj-type--gold">Project Overview</span>
+                  <h3>Fertilizer Management System</h3>
+                  <p>
+                    A full-stack web application designed to manage fertilizer inventory and records
+                    reliably with clean CRUD operations, relational MySQL database management,
+                    backend API logic, and systematic debugging.
+                  </p>
+                  <ul class="proj-points">
+                    <li>Structured MySQL schema for accurate record keeping</li>
+                    <li>Complete Create / Read / Update / Delete workflows</li>
+                    <li>Built during CodeLab Systems internship (2024)</li>
+                  </ul>
+                  <span class="proj-back__note">GitHub &amp; live demo links can be added anytime</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="proj-flip" tabindex="0" role="button" aria-label="Flip Smart Sintex Tank Cleaner card">
+              <div class="proj-flip__inner">
+                <div class="proj-flip__face proj-flip__front glass-card">
+                  <div class="proj-flip__top">
+                    <span class="proj-type proj-type--gold">IoT · Embedded</span>
+                    <span class="proj-num">02</span>
+                  </div>
+                  <div class="proj-visual proj-visual--iot" aria-hidden="true">
+                    <div class="iot-rings">
+                      <span></span><span></span><span></span>
+                      <i class="iot-core"></i>
+                    </div>
+                  </div>
+                  <div class="proj-flip__body">
+                    <h3>Smart Sintex Tank Cleaner</h3>
+                    <p class="proj-flip__sub">Automated cleaning, water quality sensing &amp; live mobile telemetry.</p>
+                    <div class="tag-cloud">
+                      <span class="logo-chip"><img src="assets/logos/iot.svg" alt="" />ESP32</span>
+                      <span class="logo-chip"><img src="assets/logos/arduino.svg" alt="" />Sensors</span>
+                      <span class="logo-chip"><img src="assets/logos/blynk.svg" alt="" />Blynk</span>
+                      <span class="logo-chip"><img src="assets/logos/api.svg" alt="" />IoT</span>
+                    </div>
+                  </div>
+                  <div class="proj-flip__foot">
+                    <span>Hover to view details</span>
+                    <span>↻</span>
+                  </div>
+                </div>
+
+                <div class="proj-flip__face proj-flip__back glass-card">
+                  <span class="proj-type">Project Overview</span>
+                  <h3>Smart Sintex Tank Cleaner</h3>
+                  <p>
+                    An IoT-powered water management solution using ESP32 and quality/level sensors
+                    to monitor tanks continuously, automate cleaning cycles, and push real-time
+                    status updates to a mobile app via Blynk.
+                  </p>
+                  <ul class="proj-points">
+                    <li>Real-time water level &amp; quality telemetry</li>
+                    <li>Automated tank cleaning trigger workflow</li>
+                    <li>Presented at TECHNOVA 2025</li>
+                  </ul>
+                  <span class="proj-back__note">Paper / demo video link can be added anytime</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 5: EXPERIENCE -->
+      <section class="section scene" id="experience" data-scene>
+        <div class="container scene__inner">
+          <div class="section__head">
+            <p class="section__label">Experience</p>
+            <h2>Internships</h2>
+          </div>
+
+          <div class="timeline">
+            <article class="timeline__card glass-card" data-tilt data-tilt-max="3">
+              <div class="timeline__rail" aria-hidden="true">
+                <span class="timeline__dot timeline__dot--active"></span>
+              </div>
+              <div class="timeline__body">
+                <div class="timeline__head">
+                  <div>
+                    <span class="timeline__role">Data Analytics Intern</span>
+                    <h3>Spherenex — A Unit of Nexspyder Technologies Pvt. Ltd</h3>
+                    <p class="timeline__loc">Bengaluru, Karnataka</p>
+                  </div>
+                  <span class="date-pill date-pill--active">02/2026 – 05/2026</span>
+                </div>
+                <ul class="timeline__list">
+                  <li>Worked on Vendor Performance Data Analytics and Reporting using Python, SQL, and Power BI.</li>
+                  <li>Focused on data analysis, KPI tracking, and interactive executive dashboard development.</li>
+                </ul>
+                <div class="tag-cloud">
+                  <span class="logo-chip"><img src="assets/logos/python.svg" alt="" />Python</span>
+                  <span class="logo-chip"><img src="assets/logos/sql.svg" alt="" />SQL</span>
+                  <span class="logo-chip"><img src="assets/logos/powerbi.svg" alt="" />Power BI</span>
+                  <span>KPI Tracking</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="timeline__card glass-card" data-tilt data-tilt-max="3">
+              <div class="timeline__rail" aria-hidden="true">
+                <span class="timeline__dot"></span>
+              </div>
+              <div class="timeline__body">
+                <div class="timeline__head">
+                  <div>
+                    <span class="timeline__role">Software Development Intern</span>
+                    <h3>CodeLab Systems</h3>
+                    <p class="timeline__loc">Mangaluru, Karnataka</p>
+                  </div>
+                  <span class="date-pill">03/2024 – 05/2024</span>
+                </div>
+                <ul class="timeline__list">
+                  <li>Developed the Fertilizer Management System, a full-stack PHP-based web application.</li>
+                  <li>Managed MySQL databases, implemented CRUD functionality, and supported backend development and debugging.</li>
+                </ul>
+                <div class="tag-cloud">
+                  <span class="logo-chip"><img src="assets/logos/php.svg" alt="" />PHP</span>
+                  <span class="logo-chip"><img src="assets/logos/mysql.svg" alt="" />MySQL</span>
+                  <span>CRUD</span>
+                  <span>Debugging</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 6: EDUCATION -->
+      <section class="section scene" id="education" data-scene>
+        <div class="container scene__inner">
+          <div class="section__head">
+            <p class="section__label">Academics</p>
+            <h2>Education</h2>
+          </div>
+
+          <div class="edu-grid">
+            <article class="edu-card glass-card" data-tilt data-tilt-max="6">
+              <div class="edu-card__top">
+                <span class="badge badge--teal">MCA</span>
+                <span class="mono-date">2024 – 2026</span>
+              </div>
+              <h3>Vivekananda College of Engineering and Technology</h3>
+              <p>Master of Computer Applications</p>
+            </article>
+
+            <article class="edu-card glass-card" data-tilt data-tilt-max="6">
+              <div class="edu-card__top">
+                <span class="badge badge--gold">BCA</span>
+                <span class="mono-date">2021 – 2024</span>
+              </div>
+              <h3>Sri Rama First Grade College, Kalladka</h3>
+              <p>Bachelor of Computer Applications</p>
+            </article>
+
+            <article class="edu-card glass-card" data-tilt data-tilt-max="6">
+              <div class="edu-card__top">
+                <span class="badge">PUC</span>
+                <span class="mono-date">2020 – 2021</span>
+              </div>
+              <h3>Rotary Pre University College</h3>
+              <p>Pre-University Education</p>
+            </article>
+
+            <article class="edu-card glass-card" data-tilt data-tilt-max="6">
+              <div class="edu-card__top">
+                <span class="badge">SSLC</span>
+                <span class="mono-date">2018 – 2019</span>
+              </div>
+              <h3>Rotary High School, Sullia</h3>
+              <p>Secondary School Leaving Certificate</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 7: CERTIFICATIONS -->
+      <section class="section scene" id="certifications" data-scene>
+        <div class="container scene__inner">
+          <div class="section__head">
+            <p class="section__label">Achievements</p>
+            <h2>Certifications &amp; Publications</h2>
+          </div>
+
+          <div class="certs-grid">
+            <article class="cert-card glass-card" data-tilt data-tilt-max="5">
+              <span class="badge badge--teal">ISRO</span>
+              <p>Remote Sensing Data Analytics and Crop Production Forecasting</p>
+            </article>
+            <article class="cert-card glass-card" data-tilt data-tilt-max="5">
+              <span class="badge badge--teal">ISRO</span>
+              <p>Geodata Processing using Python and Machine Learning</p>
+            </article>
+            <article class="cert-card glass-card" data-tilt data-tilt-max="5">
+              <span class="badge badge--gold">DRISHTI-2025</span>
+              <p>Presented paper “KrishiMitra” at the 3rd International Conference, VCET</p>
+            </article>
+            <article class="cert-card glass-card" data-tilt data-tilt-max="5">
+              <span class="badge badge--emerald">VTU</span>
+              <p>Research Methodology and Intellectual Property Rights (IPR)</p>
+            </article>
+            <article class="cert-card glass-card cert-card--wide" data-tilt data-tilt-max="5">
+              <span class="badge badge--gold">TECHNOVA 2025</span>
+              <p>Presented “Smart Water Tank Management System Using IoT” at TECHNOVA 2025</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 8: CONTACT -->
+      <section class="section scene" id="contact" data-scene>
+        <div class="container scene__inner">
+          <div class="contact-wrap glass-card">
+            <div class="contact__info">
+              <p class="section__label">Contact</p>
+              <h2>Let’s build something meaningful.</h2>
+              <p class="contact__text">
+                Open to entry-level Software Developer &amp; Data Analyst opportunities, internships,
+                and collaborative tech projects. Reach out anytime — I reply promptly.
+              </p>
+
+              <div class="contact__list">
+                <a class="contact-item" href="mailto:preetheshnayak61@gmail.com">
+                  <span class="mono-label">Email</span>
+                  <strong>preetheshnayak61@gmail.com</strong>
+                </a>
+                <a class="contact-item" href="tel:+919480253717">
+                  <span class="mono-label">Phone / WhatsApp</span>
+                  <strong>+91 9480253717</strong>
+                </a>
+                <a
+                  class="contact-item contact-item--icon"
+                  href="https://www.linkedin.com/in/preethesh-p-nayak-819914328"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <img src="assets/logos/linkedin.svg" alt="" class="contact-item__logo" />
+                  <div>
+                    <span class="mono-label">LinkedIn</span>
+                    <strong>linkedin.com/in/preethesh-p-nayak-819914328</strong>
+                  </div>
+                </a>
+                <a class="contact-item" href="resume.pdf" target="_blank" rel="noreferrer">
+                  <span class="mono-label">Resume</span>
+                  <strong>Download PDF Resume ↗</strong>
+                </a>
+              </div>
+            </div>
+
+            <form
+              class="contact__form"
+              action="mailto:preetheshnayak61@gmail.com"
+              method="post"
+              enctype="text/plain"
+            >
+              <label>
+                <span>Name</span>
+                <input type="text" name="name" placeholder="Your full name" required />
+              </label>
+              <label>
+                <span>Email</span>
+                <input type="email" name="email" placeholder="you@company.com" required />
+              </label>
+              <label>
+                <span>Message</span>
+                <textarea name="message" rows="5" placeholder="Tell me about the role or project..." required></textarea>
+              </label>
+              <button class="btn btn--primary btn--full" type="submit">
+                Send Message
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7"></path>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <p>© <span data-year></span> Preethesh P Nayak</p>
+        <div class="footer__links">
+          <a href="#top">Back to top</a>
+          <a href="mailto:preetheshnayak61@gmail.com">Email</a>
+          <a
+            href="https://www.linkedin.com/in/preethesh-p-nayak-819914328"
+            target="_blank"
+            rel="noreferrer"
+            >LinkedIn</a
+          >
+          <a href="resume.pdf" target="_blank" rel="noreferrer">Resume</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- COMMAND PALETTE (Ctrl+K) -->
+    <div class="cmd" data-cmd hidden aria-modal="true" role="dialog" aria-label="Quick navigation">
+      <div class="cmd__backdrop" data-cmd-close></div>
+      <div class="cmd__dialog glass-card">
+        <div class="cmd__head">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input
+            type="text"
+            class="cmd__input"
+            data-cmd-input
+            placeholder="Type a section or action..."
+            autocomplete="off"
+          />
+          <button type="button" class="cmd__esc" data-cmd-close>ESC</button>
+        </div>
+        <div class="cmd__list" data-cmd-list></div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" role="status" aria-live="polite" data-toast hidden></div>
+
+    <!-- FLOATING WHATSAPP + PORTFOLIO GUIDE -->
+    <section class="assistant" data-assistant aria-label="Portfolio guide">
+      <div class="assistant__panel glass-card" id="assistant-panel" data-assistant-panel hidden>
+        <div class="assistant__header">
+          <div>
+            <p class="assistant__eyebrow">Portfolio guide</p>
+            <h2>Ask about Preethesh</h2>
+          </div>
+          <button
+            class="assistant__close"
+            type="button"
+            data-assistant-close
+            aria-label="Close portfolio guide"
+          >
+            ×
+          </button>
+        </div>
+        <p class="assistant__note">Instant offline answers from this portfolio.</p>
+        <div class="assistant__messages" data-assistant-messages aria-live="polite">
+          <p class="assistant__message assistant__message--bot">
+            Hi! Ask me about Preethesh’s projects, internships, technical skills, certifications, or
+            contact info.
+          </p>
+        </div>
+        <div class="assistant__suggestions">
+          <button type="button" data-assistant-prompt="What projects has Preethesh worked on?">Projects</button>
+          <button type="button" data-assistant-prompt="What are his internships?">Internships</button>
+          <button type="button" data-assistant-prompt="What are his technical skills?">Skills</button>
+          <button type="button" data-assistant-prompt="How can I contact Preethesh?">Contact</button>
+        </div>
+        <form class="assistant__form" data-assistant-form>
+          <label class="sr-only" for="assistant-question">Ask a question</label>
+          <input
+            id="assistant-question"
+            name="question"
+            type="text"
+            placeholder="Ask a question..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Send</button>
+        </form>
+      </div>
+
+      <div class="assistant__actions">
+        <a
+          class="assistant__whatsapp"
+          href="https://wa.me/919480253717"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Chat on WhatsApp"
+          title="Chat on WhatsApp"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.198-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.875 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.626.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.89-9.884 2.64.001 5.122 1.03 6.99 2.898a9.825 9.825 0 0 1 2.892 6.994c-.003 5.45-4.437 9.884-9.89 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.334.157 11.89c0 2.096.547 4.142 1.588 5.946L0 24l6.335-1.662a11.88 11.88 0 0 0 5.708 1.454h.005c6.554 0 11.89-5.334 11.893-11.893a11.821 11.821 0 0 0-3.477-8.411Z"
+            ></path>
+          </svg>
+        </a>
+        <button
+          class="assistant__launcher"
+          type="button"
+          data-assistant-toggle
+          aria-label="Open portfolio assistant"
+          title="Ask about Preethesh"
+          aria-expanded="false"
+          aria-controls="assistant-panel"
+        >
+          <span aria-hidden="true">✦</span>
+        </button>
+      </div>
+    </section>
+
+    <script src="script.js"></script>
+  </body>
+</html>
