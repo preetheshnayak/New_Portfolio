@@ -1548,13 +1548,19 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       const camOffsetZ = isMobile ? 7.6 : 6.6;
       const desiredCamX = weaveX * 0.45 + mouseX * 0.65;
       const desiredCamY = (isMobile ? 3.5 : 2.85) - mouseY * 0.35;
-      const desiredCamZ = targetShipZ + camOffsetZ;
+      const scrollCameraLag = THREE.MathUtils.clamp(-targetShipZ * 0.1, 0, 11);
+      const desiredCamZ = targetShipZ + camOffsetZ + scrollCameraLag;
 
       const cameraSmoothing = 1 - Math.exp(-frameDelta * 12);
       camera.position.x += (desiredCamX - camera.position.x) * cameraSmoothing;
       camera.position.y += (desiredCamY - camera.position.y) * cameraSmoothing;
       camera.position.z += (desiredCamZ - camera.position.z) * cameraSmoothing;
-      camera.lookAt(weaveX * 0.8, hoverY - 0.15, targetShipZ - 3.2);
+      const shipViewOffsetX = isMobile ? 0 : smoothedProgress * 7;
+      camera.lookAt(
+        weaveX * 0.8 - shipViewOffsetX,
+        hoverY - 0.15,
+        targetShipZ - 3.2
+      );
 
       // A quick forward or backward scroll stretch gives the chase camera speed feedback.
       const speedFov = THREE.MathUtils.clamp(

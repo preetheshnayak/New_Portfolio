@@ -389,8 +389,8 @@ if (heroCanvas && heroWrap) {
     if (dragging) {
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
-      rotY += dx * 0.011;
-      rotX += dy * 0.011;
+      rotY += dx * 0.003;
+      rotX += dy * 0.003;
       lastX = e.clientX;
       lastY = e.clientY;
     }

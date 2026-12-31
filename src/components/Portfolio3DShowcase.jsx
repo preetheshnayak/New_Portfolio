@@ -442,10 +442,10 @@ export default function Portfolio3DShowcase() {
         </div>
       </div>
 
-      {/* Natural Scroll Track (600vh) */}
+      {/* Natural Scroll Track (1200vh) */}
       <div
         ref={trackRef}
-        className="relative z-0 h-[600vh] w-full"
+        className="relative z-0 h-[1200vh] w-full"
         aria-hidden="true"
       />
     </div>
