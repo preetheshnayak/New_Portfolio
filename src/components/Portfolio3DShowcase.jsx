@@ -13,7 +13,7 @@ const ROOMS = [
   { id: 'room-4', label: '05 · Edu & ISRO', accent: '#38bdf8' },
   { id: 'room-5', label: '06 · Contact', accent: '#10b981' },
 ];
-const SCROLL_SENSITIVITY = 2.4;
+const SCROLL_SENSITIVITY = 2.6;
 
 export default function Portfolio3DShowcase() {
   const scrollerRef = useRef(null);

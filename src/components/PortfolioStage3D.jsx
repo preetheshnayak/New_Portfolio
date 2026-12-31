@@ -1348,7 +1348,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       const t = clock.getElapsedTime();
       const frameDelta = Math.min(Math.max(t - previousFrameTime, 0), 0.05);
       previousFrameTime = t;
-      const progressSmoothing = 1 - Math.exp(-frameDelta * 18);
+      const progressSmoothing = 1 - Math.exp(-frameDelta * 11);
       if (introStartedRef.current && introStartTime === null) {
         introStartTime = t;
       }
@@ -1519,12 +1519,20 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       }
 
       shield.visible = shieldStrength > 0.015;
-      shield.material.opacity = shieldStrength * 0.4;
+      shield.material.opacity = shieldStrength * 0.55;
       shield.scale.setScalar(1 + (1 - shieldStrength) * 0.08);
       shieldFlash.intensity = shieldStrength * 18;
+      const impactRattle = Math.sin(introElapsed * 48) * shieldStrength * 0.08;
+      const impactRecoil = shieldStrength * 0.12;
+      ship.position.set(
+        weaveX + impactRattle,
+        hoverY + impactRecoil,
+        targetShipZ + impactRecoil * 0.65
+      );
 
       // Scroll down moves the ship forward; scroll up moves it backward.
-      const bankRoll = -Math.cos(smoothedProgress * Math.PI * 5) * 0.18 - velocity * 1.4;
+      const bankRoll = -Math.cos(smoothedProgress * Math.PI * 5) * 0.18 - velocity * 1.4
+        + impactRattle * 0.6;
       const pitchTilt = THREE.MathUtils.clamp(-velocity * 6.5, -0.24, 0.24);
       const rotationSmoothing = 1 - Math.exp(-frameDelta * 8);
       ship.rotation.z = THREE.MathUtils.lerp(ship.rotation.z, bankRoll, rotationSmoothing);
