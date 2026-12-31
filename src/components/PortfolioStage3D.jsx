@@ -1348,7 +1348,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       const t = clock.getElapsedTime();
       const frameDelta = Math.min(Math.max(t - previousFrameTime, 0), 0.05);
       previousFrameTime = t;
-      const progressSmoothing = 1 - Math.exp(-frameDelta * 8);
+      const progressSmoothing = 1 - Math.exp(-frameDelta * 18);
       if (introStartedRef.current && introStartTime === null) {
         introStartTime = t;
       }
@@ -1550,7 +1550,7 @@ export default function PortfolioStage3D({ scrollProgress = 0, introStarted = fa
       const desiredCamY = (isMobile ? 3.5 : 2.85) - mouseY * 0.35;
       const desiredCamZ = targetShipZ + camOffsetZ;
 
-      const cameraSmoothing = 1 - Math.exp(-frameDelta * 5.7);
+      const cameraSmoothing = 1 - Math.exp(-frameDelta * 12);
       camera.position.x += (desiredCamX - camera.position.x) * cameraSmoothing;
       camera.position.y += (desiredCamY - camera.position.y) * cameraSmoothing;
       camera.position.z += (desiredCamZ - camera.position.z) * cameraSmoothing;
